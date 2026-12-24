@@ -44,6 +44,7 @@ th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--cizgi)}
 th{font-weight:600;color:var(--soluk);font-size:.88rem}
 td.s,th.s{text-align:right}
 td a{font-weight:600}
+.fikstur{display:block;width:100%;max-width:620px;height:800px;border:0;margin:0 auto}
 .puanKutu{display:block;width:100%;max-width:768px;height:923px;border:0;margin:0 auto}
 .puan th,.puan td{padding-left:6px;padding-right:6px}
 video{width:100%;border-radius:6px;background:#000;aspect-ratio:16/9}
@@ -111,10 +112,17 @@ function canliPuan(g){
 }
 const takimListesi = g => `<div class="sira">${[...g.takimlar].sort((a,b)=>a.ad.localeCompare(b.ad,"tr")).map(t=>`<a class="dugme" href="#takim-${t.id}">${esc(t.ad)}</a>`).join("")}</div>`;
 
+const koyuMu = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+// kutunun içine bağlantı eklenemediği için analiz sayfaları ayrıca listelenir
+const analizListesi = () => (window.MACLAR||[]).map(m => `<a class="macsatir" href="#${m.id}"><span class="alt">${m.hafta}. hafta</span><strong>${esc(m.ev)} ${m.skor[0]} - ${m.skor[1]} ${esc(m.dep)}</strong><span>Maç analizi</span></a>`).reverse().join("");
+
 function lig(){
   return window.LIG.sezonlar.map(s => `<section><h2>${esc(window.LIG.ad)} ${esc(s.ad)}</h2><p class="alt">Takım sayfası için tablonun altındaki takım adına tıklayın.</p>
     ${s.gruplar.map(g => `<h3>${esc(g.ad)}</h3>${g.embed ? canliPuan(g) + takimListesi(g) : puanTablosu(g)}`).join("")}</section>
-    <section><h2>Sonuçlar</h2>${sonucTablosu(s.sonuclar)}</section>`).join("");
+    <section><h2>Maç sonuçları</h2>
+      <iframe class="fikstur" title="Pozitif Lig maç sonuçları" scrolling="no" src="https://widgets.sofascore.com/en/embed/unique-tournament/25864/season/110720/editorFixtures?showCompetitionLogo=true&widgetTheme=${koyuMu()?"dark":"light"}"></iframe>
+      <p class="alt orta">Maç sonuçları: <a href="${window.LIG.sofa}" target="_blank" rel="noopener">Sofascore</a></p>
+      <h3>Maç analizleri</h3>${analizListesi()}</section>`).join("");
 }
 
 function takim(t){
