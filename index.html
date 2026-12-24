@@ -77,7 +77,7 @@ h4{margin:14px 0 4px;font-size:.95rem}
 <script src="data/kadro.js"></script>
 <script src="data/sofascore.js?v=1"></script>
 <!-- Her yeni maç için buraya bir satır eklenir -->
-<script src="data/h01-dumenspor.js?v=3"></script>
+<script src="data/h01-dumenspor.js?v=4"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -95,20 +95,27 @@ function maclar(){
   <section><h2>Maçlar</h2>${[...L].reverse().map(m=>`<a class="macsatir" href="#${m.id}"><span class="alt">${esc(m.lig)}, ${m.hafta}. hafta</span><strong>${esc(m.ev)} ${m.skor[0]} - ${m.skor[1]} ${esc(m.dep)}</strong><span>Maç sayfası</span></a>`).join("")}</section>`;
 }
 
+// Oyuncunun maçta aldığı dakika: maç süresi ve değişiklik dakikalarından
+function dakika(m, k, ad){
+  const an = tur => { const s = k.degisiklikler.find(x => x.includes(tur === "girdi" ? " "+ad+" girdi" : ", "+ad+" çıktı")); return s ? parseInt(s) : null; };
+  const bas = k.ilk11.some(s=>s.replace(/^\d+ /,"")===ad), g = an("girdi"), c = an("çıktı");
+  if (!bas && g == null) return 0;
+  return (c ?? m.sure) - (bas ? 0 : g);
+}
 function sicil(ad){
   return (window.MACLAR||[]).flatMap(m => {
     const k = m.kadrolar.find(x=>x.takim==="Espora FC"), bas = k.ilk11.some(s=>s.replace(/^\d+ /,"")===ad),
       giris = k.degisiklikler.find(s=>s.includes(" "+ad+" girdi"));
     if (!bas && !giris) return [];
-    return [{m, ilk:bas, yedekten:!bas, gol:m.goller.filter(g=>g.atan===ad).length, asist:m.goller.filter(g=>g.asist===ad).length, sari:(k.sari||[]).filter(s=>s===ad).length}];
+    return [{m, sure:dakika(m,k,ad), ilk:bas, yedekten:!bas, gol:m.goller.filter(g=>g.atan===ad).length, asist:m.goller.filter(g=>g.asist===ad).length, sari:(k.sari||[]).filter(s=>s===ad).length}];
   });
 }
-const toplam = l => [l.length, ...["ilk","yedekten","gol","asist","sari"].map(a=>l.reduce((t,x)=>t+Number(x[a]),0))];
-const basliklar = ["Maç","İlk 11","Yedekten","Gol","Asist","Sarı kart"];
+const toplam = l => [l.length, ...["sure","ilk","yedekten","gol","asist","sari"].map(a=>l.reduce((t,x)=>t+Number(x[a]),0))];
+const basliklar = ["Maç","Dakika","İlk 11","Yedekten","Gol","Asist","Sarı kart"];
 
 function kadro(){
   const sira = ["Kaleci","Defans","Orta Saha","Forvet"];
-  return `<section><h2>Kadro</h2><p class="alt">Oyuncu adına tıklayınca oyuncu sayfası açılır. İstatistikler sitedeki maçlardan hesaplanır.</p>${sira.map(mv=>`<h3>${mv}</h3>${tablo(["No","Oyuncu",...basliklar], window.KADRO.filter(o=>o.mevki===mv).sort((x,y)=>x.no-y.no).map(o=>[o.no, `<a href="#oyuncu-${o.no}">${esc(o.ad)}</a>`, ...toplam(sicil(o.ad))]),[2,3,4,5,6,7])}`).join("")}</section>`;
+  return `<section><h2>Kadro</h2><p class="alt">Oyuncu adına tıklayınca oyuncu sayfası açılır. İstatistikler sitedeki maçlardan hesaplanır.</p>${sira.map(mv=>`<h3>${mv}</h3>${tablo(["No","Oyuncu",...basliklar], window.KADRO.filter(o=>o.mevki===mv).sort((x,y)=>x.no-y.no).map(o=>[o.no, `<a href="#oyuncu-${o.no}">${esc(o.ad)}</a>`, ...toplam(sicil(o.ad))]),[2,3,4,5,6,7,8])}`).join("")}</section>`;
 }
 
 function oyuncu(o){
@@ -117,9 +124,11 @@ function oyuncu(o){
   return `<p><a href="#kadro">Kadroya dön</a></p>
   <section><h2>${o.no} ${esc(o.ad)}</h2><p class="alt">${esc(o.mevki)}</p>
     <div class="kartlar">${basliklar.map((b,i)=>`<div><b>${t[i]}</b>${b}</div>`).join("")}</div>
-    ${l.length ? "<h3>Maç maç</h3>"+tablo(["Maç","Durum","Gol","Asist","Sarı kart"], l.map(x=>[`<a href="#${x.m.id}">${esc(x.m.ev)} ${x.m.skor[0]} - ${x.m.skor[1]} ${esc(x.m.dep)}</a>`, x.ilk?"İlk 11":"Yedekten girdi", x.gol, x.asist, x.sari]),[2,3,4]) : ""}</section>
+    ${l.length ? "<h3>Maç maç</h3>"+tablo(["Maç","Durum","Dakika","Gol","Asist","Sarı kart"], l.map(x=>[`<a href="#${x.m.id}">${esc(x.m.ev)} ${x.m.skor[0]} - ${x.m.skor[1]} ${esc(x.m.dep)}</a>`, x.ilk?"İlk 11":"Yedekten girdi", x.sure, x.gol, x.asist, x.sari]),[2,3,4,5]) : ""}</section>
   <section><h2>Sofascore</h2>${id ? `<iframe class="sofa" title="${esc(o.ad)} Sofascore profili" src="https://widgets.sofascore.com/embed/player/${id}?widgetTheme=${koyu?"dark":"light"}" scrolling="no"></iframe>` : `<p class="eksik">Eklenecek</p>`}</section>`;
 }
+
+const sureli = (m, k, l) => k.takim !== "Espora FC" ? l : l.map(s => s + " (" + dakika(m, k, s.replace(/^\d+ /,"")) + " dk)");
 
 function mac(m){
   const liste = (l, bos) => l.length ? "<ul>"+l.map(x=>`<li>${esc(x)}</li>`).join("")+"</ul>" : `<p class="eksik">${bos}</p>`;
@@ -139,8 +148,8 @@ function mac(m){
   <section><h2>İlk 11, yedekler, değişiklikler</h2>
     <div class="ikili">${m.kadrolar.map(k=>`<div><h3 class="${biz(k.takim)}">${esc(k.takim)} (${esc(k.dizilis)})</h3>
       ${k.td?`<p class="alt">Teknik direktör: ${esc(k.td)}</p>`:""}
-      <h4>İlk 11</h4>${liste(k.ilk11,"Eklenecek")}
-      <h4>Yedekler</h4>${liste(k.yedekler,"Eklenecek")}
+      <h4>İlk 11</h4>${liste(sureli(m,k,k.ilk11),"Eklenecek")}
+      <h4>Yedekler</h4>${liste(sureli(m,k,k.yedekler),"Eklenecek")}
       <h4>Oyuncu değişiklikleri</h4>${liste(k.degisiklikler,"Yok")}
       <h4>Sarı kart</h4>${liste(k.sari,"Yok")}</div>`).join("")}</div></section>
 
