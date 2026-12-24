@@ -77,7 +77,7 @@ h4{margin:14px 0 4px;font-size:.95rem}
 <script src="data/kadro.js"></script>
 <script src="data/sofascore.js?v=2"></script>
 <!-- Her yeni maç için buraya bir satır eklenir -->
-<script src="data/h01-dumenspor.js?v=10"></script>
+<script src="data/h01-dumenspor.js?v=11"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -179,7 +179,8 @@ function mac(m){
     ${["Espora FC",m.rakip].map((ad,j)=>`<p class="alt" style="margin:8px 0 0">${esc(ad)}</p>`+tablo(["Bölüm","Savunma","Orta saha","Hücum"], m.bolgeler.map(r=>[esc(r[0]),...r[j+1].map(v=>"%"+v)]),[1,2,3])).join("")}</section>
 
   <section><h2>Pas başarı yüzdesi</h2>
-    ${tablo(["","Espora FC",esc(m.rakip)], m.pas.map(([ad,e,d])=>[esc(ad),"%"+e,"%"+d]),[1,2])}</section>
+    ${tablo(["","Espora FC",esc(m.rakip)], m.pas.map(([ad,e,d],i)=>[esc(ad), ...[e,d].map((y,j)=>"%"+y+" ("+m.pasAdet[i][j].join("/")+")")]),[1,2])}
+    <p class="alt">Parantez içi: başarılı pas / toplam pas.</p></section>
 
   <section><h2>Koşu mesafesi (yaklaşık)</h2>
     ${tablo(["","Espora FC",esc(m.rakip)], [["Takım toplamı","tum"],["İlk yarı toplamı","ilk"],["İkinci yarı toplamı","ikinci"]]
