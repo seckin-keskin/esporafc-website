@@ -172,11 +172,11 @@ function mac(m){
 
   <section><h2>Isı haritası ve saha yerleşimi</h2>
     <div class="sira" id="takim" style="margin-bottom:8px">${[["Espora FC","Espora FC"],[m.rakip,esc(m.rakip)]].map(([k,a],i)=>`<button type="button" class="dugme" data-k="${k}" aria-pressed="${i===0}">${a}</button>`).join("")}</div>
-    <div class="sira" id="yari" style="margin-bottom:8px">${[["tum","Tüm maç"],["ilk","İlk yarı"],["ikinci","İkinci yarı"]].map(([k,a],i)=>`<button type="button" class="dugme" data-k="${k}" aria-pressed="${i===0}">${a}</button>`).join("")}</div>
+    <div class="sira" id="yari" style="margin-bottom:8px">${[["ilk","İlk yarı"],["ikinci","İkinci yarı"]].map(([k,a],i)=>`<button type="button" class="dugme" data-k="${k}" aria-pressed="${i===0}">${a}</button>`).join("")}</div>
     <canvas id="saha" width="1000" height="640" role="img" aria-label="Takım ısı haritası"></canvas>
     <p class="alt" id="yon"></p>
     <h3>Oyuncu konumlarının bölgelere dağılımı</h3>
-    ${["Espora FC",m.rakip].map((ad,j)=>`<p class="alt" style="margin:8px 0 0">${esc(ad)}</p>`+tablo(["Bölüm","Savunma","Orta saha","Hücum"], m.bolgeler.map(r=>[esc(r[0]),...r[j+1].map(v=>"%"+v)]),[1,2,3])).join("")}</section>
+    ${["Espora FC",m.rakip].map((ad,j)=>`<p class="alt" style="margin:8px 0 0">${esc(ad)}</p>`+tablo(["Bölüm","Savunma","Orta saha","Hücum"], m.bolgeler.filter(r=>r[0]!=="Tüm maç").map(r=>[esc(r[0]),...r[j+1].map(v=>"%"+v)]),[1,2,3])).join("")}</section>
 
   <section><h2>Pas başarı yüzdesi</h2>
     ${tablo(["","Espora FC",esc(m.rakip)], m.pas.map(([ad,e,d],i)=>[esc(ad), ...[e,d].map((y,j)=>"%"+y+" ("+m.pasAdet[i][j].join("/")+")")]),[1,2])}
@@ -209,10 +209,10 @@ function ciz(){
   $("sayfa").innerHTML = m ? mac(m) : o ? oyuncu(o) : h === "kadro" ? kadro() : maclar();
   window.scrollTo(0,0);
   if (!m) return;
-  const secim = {takim:"Espora FC", yari:"tum"}, boya = () => {
+  const secim = {takim:"Espora FC", yari:"ilk"}, boya = () => {
     isi(m.isi[secim.takim][secim.yari]);
     const sola = (secim.takim==="Espora FC") === (secim.yari!=="ikinci");
-    $("yon").textContent = secim.takim + " atak yönü: " + (sola ? "← sağdan sola" : "soldan sağa →") + (secim.yari==="tum" ? " (ikinci yarı, ilk yarıdaki yöne çevrilerek birleştirildi)" : "") + ". Yalnızca kameranın gösterdiği oyuncular sayıldı; kaleciler dahil değil.";
+    $("yon").textContent = secim.takim + " atak yönü: " + (sola ? "← sağdan sola" : "soldan sağa →") + ". Yalnızca kameranın gösterdiği oyuncular sayıldı; kaleciler dahil değil.";
   };
   boya();
   ["takim","yari"].forEach(id => $(id).onclick = e => { const b = e.target.closest("button"); if (!b) return;
