@@ -53,6 +53,10 @@ video{width:100%;border-radius:6px;background:#000;aspect-ratio:16/9}
 canvas{width:100%;height:auto;display:block;border-radius:6px;margin-top:10px}
 .olcek{display:grid;grid-template-columns:minmax(120px,240px) 1fr 52px;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--cizgi)}
 .olcek b{display:block;height:12px;background:var(--kirmizi);border-radius:3px}
+.ikili{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:24px}
+.ikili ul{list-style:none;margin:0;padding:0}
+.ikili li{padding:4px 0;border-bottom:1px solid var(--cizgi)}
+h4{margin:14px 0 4px;font-size:.95rem}
 .eksik{color:var(--soluk);font-style:italic}
 .kartlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
 .kartlar div{border:1px solid var(--cizgi);border-radius:6px;padding:10px;text-align:center}
@@ -71,7 +75,7 @@ canvas{width:100%;height:auto;display:block;border-radius:6px;margin-top:10px}
 
 <script src="data/kadro.js"></script>
 <!-- Her yeni maç için buraya bir satır eklenir -->
-<script src="data/h01-dumenspor.js"></script>
+<script src="data/h01-dumenspor.js?v=3"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -110,9 +114,12 @@ function mac(m){
       (g.yt!=null ? `<a href="${yt(m,g.yt)}" target="_blank" rel="noopener">İzle</a> ` : "") + `<span class="alt">${esc(g.not||"")}</span>`]))}</section>
 
   <section><h2>İlk 11, yedekler, değişiklikler</h2>
-    <h3>İlk 11</h3>${liste(m.ilk11,"Eklenecek")}
-    <h3>Yedekler</h3>${liste(m.yedekler,"Eklenecek")}
-    <h3>Oyuncu değişiklikleri</h3>${liste(m.degisiklikler,"Eklenecek")}</section>
+    <div class="ikili">${m.kadrolar.map(k=>`<div><h3 class="${biz(k.takim)}">${esc(k.takim)} (${esc(k.dizilis)})</h3>
+      ${k.td?`<p class="alt">Teknik direktör: ${esc(k.td)}</p>`:""}
+      <h4>İlk 11</h4>${liste(k.ilk11,"Eklenecek")}
+      <h4>Yedekler</h4>${liste(k.yedekler,"Eklenecek")}
+      <h4>Oyuncu değişiklikleri</h4>${liste(k.degisiklikler,"Yok")}
+      <h4>Sarı kart</h4>${liste(k.sari,"Yok")}</div>`).join("")}</div></section>
 
   <section><h2>Topla oynama</h2>
     ${[["Tüm maç",t.tum],["İlk yarı",t.ilk],["İkinci yarı",t.ikinci]].map(([ad,v])=>`<p style="margin:10px 0 4px">${ad}</p><div class="cubuk"><div class="e" style="width:${v}%">Espora %${v}</div><div class="r">%${100-v} ${esc(m.rakip)}</div></div>`).join("")}
