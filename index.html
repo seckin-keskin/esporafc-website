@@ -77,7 +77,7 @@ h4{margin:14px 0 4px;font-size:.95rem}
 <script src="data/kadro.js"></script>
 <script src="data/sofascore.js?v=2"></script>
 <!-- Her yeni maç için buraya bir satır eklenir -->
-<script src="data/h01-dumenspor.js?v=9"></script>
+<script src="data/h01-dumenspor.js?v=10"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -185,13 +185,10 @@ function mac(m){
   <section><h2>Pas başarı yüzdesi</h2>
     ${tablo(["","Espora FC",esc(m.rakip)], m.pas.map(([ad,e,d])=>[esc(ad),"%"+e,"%"+d]),[1,2])}</section>
 
-  <section><h2>Koşu mesafesi (tahmini)</h2>
-    ${tablo(["","Espora FC",esc(m.rakip)], [
-      ...[["Takım toplamı","tum",m.kosu.saha],["Oyuncu başına ortalama","tum",1],["İlk yarı, oyuncu başına","ilk",1],["İkinci yarı, oyuncu başına","ikinci",1]]
-        .map(([ad,k,n])=>[ad, km(m.kosu.E[k]*n), km(m.kosu.D[k]*n)])],[1,2])}
-    <h3>En hızlı koşular</h3>
-    ${tablo(["Takım","Oyuncu","Hız","Dakika",""], m.kosu.hizli.map(k=>[esc(k.takim), esc(k.oyuncu), ondalik(k.kmh)+" km/sa", k.dakika+"’", `<a href="${yt(m,k.yt)}" target="_blank" rel="noopener">İzle</a>`]),[2,3])}
-    <p class="alt">Takım toplamı 10 saha oyuncusu içindir. Kameranın gösterdiği anlardaki ortalama hız ${m.sure} dakikaya yayıldı; saha 100 x 64 m varsayıldı. Hız, 2 saniyelik koşunun ortalamasıdır.</p></section>`;
+  <section><h2>Koşu mesafesi (yaklaşık)</h2>
+    ${tablo(["","Espora FC",esc(m.rakip)], [["Takım toplamı","tum"],["İlk yarı toplamı","ilk"],["İkinci yarı toplamı","ikinci"]]
+      .map(([ad,k])=>[ad, km(m.kosu.E[k]*m.kosu.saha), km(m.kosu.D[k]*m.kosu.saha)]),[1,2])}
+    <p class="alt">Toplamlar 10 saha oyuncusu içindir. Kameranın gösterdiği anlardaki ortalama hız ${m.sure} dakikaya yayıldı; saha 100 x 64 m varsayıldı.</p></section>`;
 }
 
 function isi(grid){
