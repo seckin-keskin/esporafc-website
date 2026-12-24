@@ -163,10 +163,6 @@ function mac(m){
     <h3>Takım karşılaştırması</h3>
     ${tablo(["","Espora FC",esc(m.rakip)], [
       ["Topla geçen süre", sure(t.E.seconds), sure(t.D.seconds)],
-      ["Top sahipliği sayısı (1 sn ve üzeri)", t.E.count, t.D.count],
-      ["Ortalama sahiplik süresi", ondalik(t.E.avg)+" sn", ondalik(t.D.avg)+" sn"],
-      ["En uzun sahiplik", ondalik(t.E.longest)+" sn", ondalik(t.D.longest)+" sn"],
-      ["10 saniyeyi geçen sahiplik", t.E.over10, t.D.over10],
       ["Topla: kendi savunma bölgesinde", "%"+t.E.thirds[0], "%"+t.D.thirds[0]],
       ["Topla: orta sahada", "%"+t.E.thirds[1], "%"+t.D.thirds[1]],
       ["Topla: hücum bölgesinde", "%"+t.E.thirds[2], "%"+t.D.thirds[2]]],[1,2])}
