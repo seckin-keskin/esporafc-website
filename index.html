@@ -43,10 +43,6 @@ th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--cizgi)}
 th{font-weight:600;color:var(--soluk);font-size:.88rem}
 td.s,th.s{text-align:right}
 video{width:100%;border-radius:6px;background:#000;aspect-ratio:16/9}
-.klipler{list-style:none;margin:12px 0 0;padding:0;max-height:300px;overflow:auto;border-top:1px solid var(--cizgi)}
-.klipler li{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--cizgi)}
-.klipler button{flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--metin);font:inherit;padding:8px 4px;cursor:pointer}
-.klipler li.gol button{font-weight:600;color:var(--kirmizi)}
 .cubuk{display:flex;height:34px;border-radius:5px;overflow:hidden;font-weight:600;color:#fff}
 .cubuk div{display:flex;align-items:center;padding:0 10px;white-space:nowrap}
 .cubuk .e{background:#c8141f}.cubuk .r{background:#5d5759;justify-content:flex-end;flex:1}
@@ -81,7 +77,6 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const yok = '<span class="eksik">Eklenecek</span>';
 const yt = (m, t) => m.youtube + (t != null ? "&t=" + t + "s" : "");
-const zaman = s => Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
 const biz = ad => ad === "Espora FC" ? "bizim" : "";
 const skorHtml = m => `<div class="skor"><div class="tk ${biz(m.ev)}">${esc(m.ev)}</div><div class="sy">${m.skor[0]} - ${m.skor[1]}</div><div class="tk ${biz(m.dep)}">${esc(m.dep)}</div></div>`;
 const tablo = (bas, satirlar, sag=[]) => `<div class="tablo"><table><thead><tr>${bas.map((b,i)=>`<th class="${sag.includes(i)?"s":""}">${b}</th>`).join("")}</tr></thead><tbody>${satirlar.map(r=>`<tr>${r.map((h,i)=>`<td class="${sag.includes(i)?"s":""}">${h}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
@@ -108,9 +103,7 @@ function mac(m){
     <p class="orta"><a class="dugme dolu" href="${m.youtube}" target="_blank" rel="noopener">Maçı YouTube'da izle</a></p></section>
 
   <section><h2>Maç özeti</h2>${m.ozet.map(p=>`<p>${esc(p)}</p>`).join("")}
-    <video id="video" controls preload="metadata" playsinline poster="${m.kapak}" src="${m.video}"></video>
-    <ul class="klipler">${m.klipler.map((k,i)=>`<li class="${k.gol?"gol":""}"><button type="button" data-bas="${k.bas}">${i+1}. ${esc(k.baslik)}</button><a href="${yt(m,k.yt)}" target="_blank" rel="noopener">${zaman(k.yt)}</a></li>`).join("")}</ul>
-    <p class="alt">Pozisyona tıklayınca özet videosu oradan oynar. Sağdaki süre YouTube'da aynı anı açar.</p></section>
+    <video id="video" controls preload="metadata" playsinline poster="${m.kapak}" src="${m.video}"></video></section>
 
   <section><h2>Goller</h2>${tablo(["Dakika","Takım","Golü atan","Asist",""], m.goller.map(g=>[
       g.dakika ? esc(g.dakika) : yok, esc(g.takim), g.atan ? esc(g.atan) : yok, g.asist ? esc(g.asist) : yok,
@@ -168,8 +161,6 @@ function ciz(){
   isi(m.isi.tum);
   $("yari").onclick = e => { const b = e.target.closest("button"); if (!b) return;
     $("yari").querySelectorAll("button").forEach(o=>o.setAttribute("aria-pressed", o===b)); isi(m.isi[b.dataset.k]); };
-  document.querySelector(".klipler").onclick = e => { const b = e.target.closest("button"); if (!b) return;
-    const v = $("video"); v.currentTime = +b.dataset.bas; v.play().catch(()=>{}); v.scrollIntoView({block:"nearest"}); };
 }
 addEventListener("hashchange", ciz);
 ciz();
