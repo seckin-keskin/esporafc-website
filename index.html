@@ -44,7 +44,6 @@ th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--cizgi)}
 th{font-weight:600;color:var(--soluk);font-size:.88rem}
 td.s,th.s{text-align:right}
 td a{font-weight:600}
-.puanKutu{display:block;width:100%;max-width:768px;height:923px;border:0;margin:0 auto}
 .puan th,.puan td{padding-left:6px;padding-right:6px}
 video{width:100%;border-radius:6px;background:#000;aspect-ratio:16/9}
 .cubuk{display:flex;height:34px;border-radius:5px;overflow:hidden;font-weight:600;color:#fff}
@@ -78,7 +77,7 @@ h4{margin:14px 0 4px;font-size:.95rem}
 </div></header>
 <main class="ic" id="sayfa"></main>
 
-<script src="data/lig.js?v=2"></script>
+<script src="data/lig.js?v=1"></script>
 <script src="data/kadro.js"></script>
 <script src="data/sofascore.js?v=2"></script>
 <!-- Her yeni maç için buraya bir satır eklenir -->
@@ -103,17 +102,9 @@ const puanTablosu = (g, secili) => `<div class="puan">${tablo(["#","Takım","O",
 const sonucTablosu = l => tablo(["Tarih","Ev sahibi","Skor","Deplasman",""], l.map(s => { const m = analiz(s);
   return [esc(s.tarih), takimLink(s.ev), s.skor[0] + " - " + s.skor[1], takimLink(s.dep), m ? `<a href="#${m.id}">Maç analizi</a>` : ""]; }));
 
-// Sofascore'un canlı puan durumu kutusu (kendiliğinden güncellenir)
-function canliPuan(g){
-  const ad = encodeURIComponent("Pozitif Lig, Group " + g.harf + " 26/27"), [no] = g.embed.split("/");
-  return `<iframe class="puanKutu" title="${esc(g.ad)} puan durumu" loading="lazy" scrolling="no" src="https://widgets.sofascore.com/en/embed/tournament/${g.embed}/standings/${ad}?widgetTitle=${ad}&showCompetitionLogo=true"></iframe>
-    <p class="alt">Puan durumu: <a href="https://www.sofascore.com/football/tournament/turkey-amateur/pozitif-lig-group-${g.harf.toLowerCase()}/25864#id:110720" target="_blank" rel="noopener">Sofascore</a></p>`;
-}
-const takimListesi = g => `<div class="sira">${[...g.takimlar].sort((a,b)=>a.ad.localeCompare(b.ad,"tr")).map(t=>`<a class="dugme" href="#takim-${t.id}">${esc(t.ad)}</a>`).join("")}</div>`;
-
 function lig(){
-  return window.LIG.sezonlar.map(s => `<section><h2>${esc(window.LIG.ad)} ${esc(s.ad)}</h2><p class="alt">Takım sayfası için tablonun altındaki takım adına tıklayın.</p>
-    ${s.gruplar.map(g => `<h3>${esc(g.ad)}</h3>${g.embed ? canliPuan(g) + takimListesi(g) : puanTablosu(g)}`).join("")}</section>
+  return window.LIG.sezonlar.map(s => `<section><h2>${esc(window.LIG.ad)} ${esc(s.ad)}</h2><p class="alt">Takım adına tıklayınca takım sayfası açılır.</p>
+    ${s.gruplar.map(g => `<h3>${esc(g.ad)}</h3>${puanTablosu(g)}`).join("")}</section>
     <section><h2>Sonuçlar</h2>${sonucTablosu(s.sonuclar)}</section>`).join("");
 }
 
@@ -125,7 +116,7 @@ function takim(t){
     <p><a href="https://www.sofascore.com/football/team/${t.slug}/${t.id}" target="_blank" rel="noopener">Sofascore takım sayfası</a></p></section>
   <section><h2>Maçlar</h2>${l.length ? sonucTablosu(l) : '<p class="eksik">Henüz sonuç yok</p>'}</section>
   ${bizim ? kadro() : '<section><h2>Kadro</h2><p class="eksik">Eklenecek</p></section>'}
-  <section><h2>${esc(t.grup.ad)} puan durumu</h2>${t.grup.embed ? canliPuan(t.grup) : puanTablosu(t.grup, t.id)}</section>`;
+  <section><h2>${esc(t.grup.ad)} puan durumu</h2>${puanTablosu(t.grup, t.id)}</section>`;
 }
 
 // Oyuncunun maçta aldığı dakika: maç süresi ve değişiklik dakikalarından
