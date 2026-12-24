@@ -155,9 +155,7 @@ function mac(m){
     <canvas id="saha" width="1000" height="640" role="img" aria-label="Espora FC ısı haritası"></canvas>
     <p class="alt">Espora FC soldan sağa hücum ediyor. Yalnızca kameranın gösterdiği anlar sayıldı; kaleci dahil değil.</p>
     <h3>Oyuncu konumlarının bölgelere dağılımı</h3>
-    ${tablo(["Bölüm","Savunma","Orta saha","Hücum"], m.bolgeler.map(r=>[esc(r[0]),"%"+r[1],"%"+r[2],"%"+r[3]]),[1,2,3])}
-    <h3>Takım şekli (yaklaşık)</h3>
-    ${tablo(["Bölüm","Kendi kalesine uzaklık","Boy","Genişlik"], m.sekil.map(r=>[esc(r[0]),r[1]+" m",r[2]+" m",r[3]+" m"]),[1,2,3])}</section>
+    ${tablo(["Bölüm","Savunma","Orta saha","Hücum"], m.bolgeler.map(r=>[esc(r[0]),"%"+r[1],"%"+r[2],"%"+r[3]]),[1,2,3])}</section>
 
   <section><h2>Pas istatistiği</h2><p class="alt">Yalnızca ${esc(m.pas.aralik)} arası incelendi.</p>
     <p><strong>${m.pas.basarili}/${m.pas.toplam} başarılı pas (%${Math.round(100*m.pas.basarili/m.pas.toplam)})</strong></p>
