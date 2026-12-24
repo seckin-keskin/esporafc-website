@@ -77,7 +77,7 @@ h4{margin:14px 0 4px;font-size:.95rem}
 <script src="data/kadro.js"></script>
 <script src="data/sofascore.js?v=2"></script>
 <!-- Her yeni maç için buraya bir satır eklenir -->
-<script src="data/h01-dumenspor.js?v=4"></script>
+<script src="data/h01-dumenspor.js?v=5"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -130,6 +130,9 @@ function oyuncu(o){
 
 const sureli = (m, k, l) => k.takim !== "Espora FC" ? l : l.map(s => s + " (" + dakika(m, k, s.replace(/^\d+ /,"")) + " dk)");
 
+const ondalik = x => String(x).replace(".",",");
+const sure = s => Math.floor(s/60) + " dk " + String(s%60).padStart(2,"0") + " sn";
+
 function mac(m){
   const liste = (l, bos) => l.length ? "<ul>"+l.map(x=>`<li>${esc(x)}</li>`).join("")+"</ul>" : `<p class="eksik">${bos}</p>`;
   const t = m.topla;
@@ -155,9 +158,19 @@ function mac(m){
 
   <section><h2>Topla oynama</h2>
     ${[["Tüm maç",t.tum],["İlk yarı",t.ilk],["İkinci yarı",t.ikinci]].map(([ad,v])=>`<p style="margin:10px 0 4px">${ad}</p><div class="cubuk"><div class="e" style="width:${v}%">Espora %${v}</div><div class="r">%${100-v} ${esc(m.rakip)}</div></div>`).join("")}
-    <h3>5 dakikalık dilimlerde Espora FC (video dakikası)</h3>
-    <div class="dilimler">${t.dilimler.map(([d,v])=>`<div class="${v>50?"u":""}"><span>%${v}</span><i style="height:${v*1.8}px"></i><span class="alt">${d}′</span></div>`).join("")}</div>
-    <p class="alt">Video görüntüsünden otomatik ölçüldü, en az ±5 puan hata payı vardır. 20-25 dakikaları devre arasıdır.</p></section>
+    <h3>Takım karşılaştırması</h3>
+    ${tablo(["","Espora FC",esc(m.rakip)], [
+      ["Topla geçen süre", sure(t.E.seconds), sure(t.D.seconds)],
+      ["Top sahipliği sayısı (1 sn ve üzeri)", t.E.count, t.D.count],
+      ["Ortalama sahiplik süresi", ondalik(t.E.avg)+" sn", ondalik(t.D.avg)+" sn"],
+      ["En uzun sahiplik", ondalik(t.E.longest)+" sn", ondalik(t.D.longest)+" sn"],
+      ["10 saniyeyi geçen sahiplik", t.E.over10, t.D.over10],
+      ["Topla: kendi savunma bölgesinde", "%"+t.E.thirds[0], "%"+t.D.thirds[0]],
+      ["Topla: orta sahada", "%"+t.E.thirds[1], "%"+t.D.thirds[1]],
+      ["Topla: hücum bölgesinde", "%"+t.E.thirds[2], "%"+t.D.thirds[2]]],[1,2])}
+    <h3>Maç dakikasına göre Espora FC</h3>
+    ${[1,2].map(y=>`<p class="alt" style="margin:8px 0 0">${y===1?"İlk yarı":"İkinci yarı"}</p><div class="dilimler">${t.dilimler.filter(d=>d[2]===y).map(([d,v])=>`<div class="${v>50?"u":""}"><span>%${v}</span><i style="height:${v*1.6}px"></i><span class="alt">${d}′</span></div>`).join("")}</div>`).join("")}
+    <p class="alt">Video görüntüsünden saniyede 5 kare incelenerek otomatik ölçüldü. Yaklaşık değerlerdir. Oyunda geçen süre: ${ondalik(t.oyunda)} dk. Kayıt maçın 4. dakikasında başlıyor.</p></section>
 
   <section><h2>Isı haritası ve saha yerleşimi</h2>
     <div class="sira" id="yari">${[["tum","Tüm maç"],["ilk","İlk yarı"],["ikinci","İkinci yarı"]].map(([k,a],i)=>`<button type="button" class="dugme" data-k="${k}" aria-pressed="${i===0}">${a}</button>`).join("")}</div>
