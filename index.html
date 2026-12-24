@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espora FC maç merkezi</title>
+<meta name="claude:search" content="Espora FC amatör futbol takımının maç merkezi. Maç skorları, goller, video özeti, topla oynama, pas, koşu temposu, ısı haritası ve kadro sayfaları. Kırmızı siyah temalı takım istatistik sitesi.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700;800&display=swap">
+<style>
+/* Düzen: siyah skor bandı, altında tek sütunda bölümler */
+:root{--zemin:#f4f2f1;--kart:#fff;--metin:#171314;--soluk:#6d6466;--cizgi:#e2dddc;--kirmizi:#c8141f;--rakip:#9a9294;
+--govde:"Barlow",system-ui,sans-serif;--baslik:"Barlow Condensed","Arial Narrow",sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--zemin:#121011;--kart:#1c191a;--metin:#f1eced;--soluk:#a59c9e;--cizgi:#302b2c;--kirmizi:#ff4a52;--rakip:#6f686a;color-scheme:dark}}
+:root[data-theme="dark"]{--zemin:#121011;--kart:#1c191a;--metin:#f1eced;--soluk:#a59c9e;--cizgi:#302b2c;--kirmizi:#ff4a52;--rakip:#6f686a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--zemin);color:var(--metin);font:16px/1.55 var(--govde);font-variant-numeric:tabular-nums}
+a{color:var(--kirmizi)}
+:focus-visible{outline:3px solid var(--kirmizi);outline-offset:2px}
+h1,h2,h3{font-family:var(--baslik);margin:0;line-height:1.1;text-wrap:balance}
+h2{font-size:1.7rem;margin-bottom:12px}
+h3{font-size:1.2rem;margin:20px 0 8px}
+.ic{max-width:920px;margin:0 auto;padding:0 16px}
+header{background:#141011;color:#fff;border-bottom:6px solid #c8141f}
+header .ic{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding-top:14px;padding-bottom:14px}
+header a{color:#fff;text-decoration:none}
+.marka{font:800 1.9rem/1 var(--baslik);letter-spacing:.02em}
+.marka span{color:#ff4a52}
+nav{display:flex;gap:18px;font-weight:600}
+main{padding:24px 0 48px}
+section{background:var(--kart);border:1px solid var(--cizgi);border-radius:8px;padding:20px;margin-bottom:16px}
+.skor{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;text-align:center}
+.skor .tk{font:700 clamp(1.2rem,4.5vw,2.2rem)/1.1 var(--baslik)}
+.skor .sy{font:800 clamp(2.8rem,11vw,5.5rem)/1 var(--baslik);white-space:nowrap}
+.bizim{color:var(--kirmizi)}
+.alt{color:var(--soluk);font-size:.92rem}
+.orta{text-align:center}
+.dugme{display:inline-block;border:1px solid var(--kirmizi);background:transparent;color:var(--kirmizi);border-radius:6px;padding:7px 14px;font:600 .95rem var(--govde);text-decoration:none;cursor:pointer}
+.dugme.dolu,.dugme[aria-pressed="true"]{background:var(--kirmizi);color:var(--kart)}
+.sira{display:flex;flex-wrap:wrap;gap:8px}
+.tablo{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--cizgi)}
+th{font-weight:600;color:var(--soluk);font-size:.88rem}
+td.s,th.s{text-align:right}
+video{width:100%;border-radius:6px;background:#000;aspect-ratio:16/9}
+.klipler{list-style:none;margin:12px 0 0;padding:0;max-height:300px;overflow:auto;border-top:1px solid var(--cizgi)}
+.klipler li{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--cizgi)}
+.klipler button{flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--metin);font:inherit;padding:8px 4px;cursor:pointer}
+.klipler li.gol button{font-weight:600;color:var(--kirmizi)}
+.cubuk{display:flex;height:34px;border-radius:5px;overflow:hidden;font-weight:600;color:#fff}
+.cubuk div{display:flex;align-items:center;padding:0 10px;white-space:nowrap}
+.cubuk .e{background:#c8141f}.cubuk .r{background:#5d5759;justify-content:flex-end;flex:1}
+.dilimler{display:flex;gap:4px;align-items:stretch;height:170px;margin-top:8px}
+.dilimler div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:.8rem}
+.dilimler i{display:block;background:var(--rakip);border-radius:3px 3px 0 0}
+.dilimler .u i{background:var(--kirmizi)}
+canvas{width:100%;height:auto;display:block;border-radius:6px;margin-top:10px}
+.olcek{display:grid;grid-template-columns:minmax(120px,240px) 1fr 52px;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--cizgi)}
+.olcek b{display:block;height:12px;background:var(--kirmizi);border-radius:3px}
+.eksik{color:var(--soluk);font-style:italic}
+.kartlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.kartlar div{border:1px solid var(--cizgi);border-radius:6px;padding:10px;text-align:center}
+.kartlar b{display:block;font:800 2rem/1.1 var(--baslik)}
+.macsatir{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;align-items:center;text-decoration:none;color:var(--metin);border:1px solid var(--cizgi);border-radius:8px;padding:14px 16px}
+.macsatir strong{font:700 1.45rem var(--baslik)}
+.macsatir:hover{border-color:var(--kirmizi)}
+</style>
+</head>
+<body>
+<header><div class="ic">
+  <a class="marka" href="#maclar">ESPORA <span>FC</span></a>
+  <nav><a href="#maclar">Maçlar</a><a href="#kadro">Kadro</a></nav>
+</div></header>
+<main class="ic" id="sayfa"></main>
+
+<script src="data/kadro.js"></script>
+<!-- Her yeni maç için buraya bir satır eklenir -->
+<script src="data/h01-dumenspor.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const yok = '<span class="eksik">Eklenecek</span>';
+const yt = (m, t) => m.youtube + (t != null ? "&t=" + t + "s" : "");
+const zaman = s => Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
+const biz = ad => ad === "Espora FC" ? "bizim" : "";
+const skorHtml = m => `<div class="skor"><div class="tk ${biz(m.ev)}">${esc(m.ev)}</div><div class="sy">${m.skor[0]} - ${m.skor[1]}</div><div class="tk ${biz(m.dep)}">${esc(m.dep)}</div></div>`;
+const tablo = (bas, satirlar, sag=[]) => `<div class="tablo"><table><thead><tr>${bas.map((b,i)=>`<th class="${sag.includes(i)?"s":""}">${b}</th>`).join("")}</tr></thead><tbody>${satirlar.map(r=>`<tr>${r.map((h,i)=>`<td class="${sag.includes(i)?"s":""}">${h}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+
+function maclar(){
+  const L = window.MACLAR || [];
+  let g=0,b=0,y=0,a=0,ye=0;
+  L.forEach(m => { const bizEv = m.ev==="Espora FC", bs = m.skor[bizEv?0:1], rs = m.skor[bizEv?1:0]; a+=bs; ye+=rs; bs>rs?g++:bs<rs?y++:b++; });
+  return `<section><h2>Sezon durumu</h2><div class="kartlar">${[["Maç",L.length],["Galibiyet",g],["Beraberlik",b],["Mağlubiyet",y],["Atılan gol",a],["Yenen gol",ye],["Puan",g*3+b]].map(([k,v])=>`<div><b>${v}</b>${k}</div>`).join("")}</div></section>
+  <section><h2>Maçlar</h2>${[...L].reverse().map(m=>`<a class="macsatir" href="#${m.id}"><span class="alt">${esc(m.lig)}, ${m.hafta}. hafta</span><strong>${esc(m.ev)} ${m.skor[0]} - ${m.skor[1]} ${esc(m.dep)}</strong><span>Maç sayfası</span></a>`).join("")}</section>`;
+}
+
+function kadro(){
+  const sira = ["Kaleci","Defans","Orta Saha","Forvet"];
+  return `<section><h2>Kadro</h2>${sira.map(mv=>`<h3>${mv}</h3>${tablo(["No","Oyuncu"], window.KADRO.filter(o=>o.mevki===mv).sort((x,y)=>x.no-y.no).map(o=>[o.no, esc(o.ad)]))}`).join("")}</section>`;
+}
+
+function mac(m){
+  const liste = (l, bos) => l.length ? "<ul>"+l.map(x=>`<li>${esc(x)}</li>`).join("")+"</ul>" : `<p class="eksik">${bos}</p>`;
+  const t = m.topla;
+  return `
+  <section>${skorHtml(m)}
+    <p class="alt orta">${esc(m.lig)}, ${m.hafta}. hafta · ${esc(m.saha)} · Tarih: ${m.tarih ? esc(m.tarih) : "eklenecek"}</p>
+    <p class="orta"><a class="dugme dolu" href="${m.youtube}" target="_blank" rel="noopener">Maçı YouTube'da izle</a></p></section>
+
+  <section><h2>Maç özeti</h2>${m.ozet.map(p=>`<p>${esc(p)}</p>`).join("")}
+    <video id="video" controls preload="metadata" playsinline poster="${m.kapak}" src="${m.video}"></video>
+    <ul class="klipler">${m.klipler.map((k,i)=>`<li class="${k.gol?"gol":""}"><button type="button" data-bas="${k.bas}">${i+1}. ${esc(k.baslik)}</button><a href="${yt(m,k.yt)}" target="_blank" rel="noopener">${zaman(k.yt)}</a></li>`).join("")}</ul>
+    <p class="alt">Pozisyona tıklayınca özet videosu oradan oynar. Sağdaki süre YouTube'da aynı anı açar.</p></section>
+
+  <section><h2>Goller</h2>${tablo(["Dakika","Takım","Golü atan","Asist",""], m.goller.map(g=>[
+      g.dakika ? esc(g.dakika) : yok, esc(g.takim), g.atan ? esc(g.atan) : yok, g.asist ? esc(g.asist) : yok,
+      (g.yt!=null ? `<a href="${yt(m,g.yt)}" target="_blank" rel="noopener">İzle</a> ` : "") + `<span class="alt">${esc(g.not||"")}</span>`]))}</section>
+
+  <section><h2>İlk 11, yedekler, değişiklikler</h2>
+    <h3>İlk 11</h3>${liste(m.ilk11,"Eklenecek")}
+    <h3>Yedekler</h3>${liste(m.yedekler,"Eklenecek")}
+    <h3>Oyuncu değişiklikleri</h3>${liste(m.degisiklikler,"Eklenecek")}</section>
+
+  <section><h2>Topla oynama</h2>
+    ${[["Tüm maç",t.tum],["İlk yarı",t.ilk],["İkinci yarı",t.ikinci]].map(([ad,v])=>`<p style="margin:10px 0 4px">${ad}</p><div class="cubuk"><div class="e" style="width:${v}%">Espora %${v}</div><div class="r">%${100-v} ${esc(m.rakip)}</div></div>`).join("")}
+    <h3>5 dakikalık dilimlerde Espora FC (video dakikası)</h3>
+    <div class="dilimler">${t.dilimler.map(([d,v])=>`<div class="${v>50?"u":""}"><span>%${v}</span><i style="height:${v*1.8}px"></i><span class="alt">${d}′</span></div>`).join("")}</div>
+    <p class="alt">Video görüntüsünden otomatik ölçüldü, en az ±5 puan hata payı vardır. 20-25 dakikaları devre arasıdır.</p></section>
+
+  <section><h2>Isı haritası ve saha yerleşimi</h2>
+    <div class="sira" id="yari">${[["tum","Tüm maç"],["ilk","İlk yarı"],["ikinci","İkinci yarı"]].map(([k,a],i)=>`<button type="button" class="dugme" data-k="${k}" aria-pressed="${i===0}">${a}</button>`).join("")}</div>
+    <canvas id="saha" width="1000" height="640" role="img" aria-label="Espora FC ısı haritası"></canvas>
+    <p class="alt">Espora FC soldan sağa hücum ediyor. Yalnızca kameranın gösterdiği anlar sayıldı; kaleci dahil değil.</p>
+    <h3>Oyuncu konumlarının bölgelere dağılımı</h3>
+    ${tablo(["Bölüm","Savunma","Orta saha","Hücum"], m.bolgeler.map(r=>[esc(r[0]),"%"+r[1],"%"+r[2],"%"+r[3]]),[1,2,3])}
+    <h3>Takım şekli (yaklaşık)</h3>
+    ${tablo(["Bölüm","Kendi kalesine uzaklık","Boy","Genişlik"], m.sekil.map(r=>[esc(r[0]),r[1]+" m",r[2]+" m",r[3]+" m"]),[1,2,3])}</section>
+
+  <section><h2>Pas istatistiği</h2><p class="alt">Yalnızca ${esc(m.pas.aralik)} arası incelendi.</p>
+    <p><strong>${m.pas.basarili}/${m.pas.toplam} başarılı pas (%${Math.round(100*m.pas.basarili/m.pas.toplam)})</strong></p>
+    ${tablo(["Forma","Pas","Başarılı","Yüzde"], m.pas.oyuncular.map(([n,p,b])=>[esc(n),p,b,"%"+Math.round(100*b/p)]),[1,2,3])}</section>
+
+  <section><h2>Koşu temposu</h2><p class="alt">${esc(m.kosu.aralik)}. En düşük tempo 1,00 kabul edildi; toplam mesafe değildir ve kaba bir tahmindir.</p>
+    ${m.kosu.oyuncular.map(([no,ad,x,sn])=>`<div class="olcek"><span><strong>${no}</strong> ${esc(ad)}<br><span class="alt">${sn} sn görüntü</span></span><span><b style="width:${x/2.1*100}%"></b></span><span>${x.toFixed(2).replace(".",",")}x</span></div>`).join("")}</section>`;
+}
+
+function isi(grid){
+  const c = $("saha"), x = c.getContext("2d"), k = 10;
+  const renk = [[0,[22,52,34]],[.25,[46,92,52]],[.5,[190,170,50]],[.75,[232,108,30]],[1,[215,25,35]]];
+  const ton = v => { let i = 1; while (i < renk.length-1 && v > renk[i][0]) i++; const [a,p] = renk[i-1], [b,q] = renk[i], f = (v-a)/(b-a); return p.map((n,j)=>Math.round(n+(q[j]-n)*f)); };
+  const g = document.createElement("canvas"); g.width = 50; g.height = 32;
+  const gx = g.getContext("2d"), d = gx.createImageData(50,32);
+  grid.forEach((r,j)=>r.forEach((v,i)=>d.data.set([...ton(v),255], (j*50+i)*4)));
+  gx.putImageData(d,0,0);
+  x.imageSmoothingQuality = "high"; x.drawImage(g,0,0,1000,640);
+  x.strokeStyle = "rgba(255,255,255,.8)"; x.lineWidth = 2;
+  const r = (a,b,w,h) => x.strokeRect(a*k,b*k,w*k,h*k);
+  r(.2,.2,99.6,63.6); r(0,11.85,16.5,40.3); r(83.5,11.85,16.5,40.3); r(0,22.84,5.5,18.32); r(94.5,22.84,5.5,18.32);
+  x.beginPath(); x.moveTo(500,0); x.lineTo(500,640); x.stroke();
+  x.beginPath(); x.arc(500,320,91.5,0,7); x.stroke();
+}
+
+function ciz(){
+  const h = location.hash.slice(1), m = (window.MACLAR||[]).find(x=>x.id===h);
+  $("sayfa").innerHTML = m ? mac(m) : h === "kadro" ? kadro() : maclar();
+  window.scrollTo(0,0);
+  if (!m) return;
+  isi(m.isi.tum);
+  $("yari").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+    $("yari").querySelectorAll("button").forEach(o=>o.setAttribute("aria-pressed", o===b)); isi(m.isi[b.dataset.k]); };
+  document.querySelector(".klipler").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+    const v = $("video"); v.currentTime = +b.dataset.bas; v.play().catch(()=>{}); v.scrollIntoView({block:"nearest"}); };
+}
+addEventListener("hashchange", ciz);
+ciz();
+</script>
+</body>
+</html>
