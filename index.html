@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Espora FC maç merkezi</title>
-<meta name="claude:search" content="Espora FC amatör futbol takımının maç merkezi. Maç skorları, goller, video özeti, topla oynama, pas, koşu temposu, ısı haritası ve kadro sayfaları. Kırmızı siyah temalı takım istatistik sitesi.">
+<title>Pozitif Lig</title>
+<meta name="claude:search" content="Pozitif Lig 2026/27: gruplar, puan durumu, takım ve oyuncu sayfaları, Espora FC maç analizleri.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700;800&display=swap">
 <style>
 /* Düzen: siyah skor bandı, altında tek sütunda bölümler */
@@ -32,6 +32,7 @@ section{background:var(--kart);border:1px solid var(--cizgi);border-radius:8px;p
 .skor .tk{font:700 clamp(1.2rem,4.5vw,2.2rem)/1.1 var(--baslik)}
 .skor .sy{font:800 clamp(2.8rem,11vw,5.5rem)/1 var(--baslik);white-space:nowrap}
 .bizim{color:var(--kirmizi)}
+.skor .tk a{color:inherit;text-decoration:none}
 .alt{color:var(--soluk);font-size:.92rem}
 .orta{text-align:center}
 .dugme{display:inline-block;border:1px solid var(--kirmizi);background:transparent;color:var(--kirmizi);border-radius:6px;padding:7px 14px;font:600 .95rem var(--govde);text-decoration:none;cursor:pointer}
@@ -42,6 +43,8 @@ table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--cizgi)}
 th{font-weight:600;color:var(--soluk);font-size:.88rem}
 td.s,th.s{text-align:right}
+td a{font-weight:600}
+.puan th,.puan td{padding-left:6px;padding-right:6px}
 video{width:100%;border-radius:6px;background:#000;aspect-ratio:16/9}
 .cubuk{display:flex;height:34px;border-radius:5px;overflow:hidden;font-weight:600;color:#fff}
 .cubuk div{display:flex;align-items:center;padding:0 10px;white-space:nowrap}
@@ -69,11 +72,12 @@ h4{margin:14px 0 4px;font-size:.95rem}
 </head>
 <body>
 <header><div class="ic">
-  <a class="marka" href="#maclar">ESPORA <span>FC</span></a>
-  <nav><a href="#maclar">Maçlar</a><a href="#kadro">Kadro</a></nav>
+  <a class="marka" href="#lig">POZİTİF <span>LİG</span></a>
+  <nav><a href="#lig">Gruplar</a><a href="#takim-1086180">Espora FC</a></nav>
 </div></header>
 <main class="ic" id="sayfa"></main>
 
+<script src="data/lig.js?v=1"></script>
 <script src="data/kadro.js"></script>
 <script src="data/sofascore.js?v=2"></script>
 <!-- Her yeni maç için buraya bir satır eklenir -->
@@ -84,15 +88,35 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;
 const yok = '<span class="eksik">Eklenecek</span>';
 const yt = (m, t) => m.youtube + (t != null ? "&t=" + t + "s" : "");
 const biz = ad => ad === "Espora FC" ? "bizim" : "";
-const skorHtml = m => `<div class="skor"><div class="tk ${biz(m.ev)}">${esc(m.ev)}</div><div class="sy">${m.skor[0]} - ${m.skor[1]}</div><div class="tk ${biz(m.dep)}">${esc(m.dep)}</div></div>`;
+const skorHtml = m => `<div class="skor"><div class="tk ${biz(m.ev)}">${takimLink(m.ev)}</div><div class="sy">${m.skor[0]} - ${m.skor[1]}</div><div class="tk ${biz(m.dep)}">${takimLink(m.dep)}</div></div>`;
 const tablo = (bas, satirlar, sag=[]) => `<div class="tablo"><table><thead><tr>${bas.map((b,i)=>`<th class="${sag.includes(i)?"s":""}">${b}</th>`).join("")}</tr></thead><tbody>${satirlar.map(r=>`<tr>${r.map((h,i)=>`<td class="${sag.includes(i)?"s":""}">${h}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 
-function maclar(){
-  const L = window.MACLAR || [];
-  let g=0,b=0,y=0,a=0,ye=0;
-  L.forEach(m => { const bizEv = m.ev==="Espora FC", bs = m.skor[bizEv?0:1], rs = m.skor[bizEv?1:0]; a+=bs; ye+=rs; bs>rs?g++:bs<rs?y++:b++; });
-  return `<section><h2>Sezon durumu</h2><div class="kartlar">${[["Maç",L.length],["Galibiyet",g],["Beraberlik",b],["Mağlubiyet",y],["Atılan gol",a],["Yenen gol",ye],["Puan",g*3+b]].map(([k,v])=>`<div><b>${v}</b>${k}</div>`).join("")}</div></section>
-  <section><h2>Maçlar</h2>${[...L].reverse().map(m=>`<a class="macsatir" href="#${m.id}"><span class="alt">${esc(m.lig)}, ${m.hafta}. hafta</span><strong>${esc(m.ev)} ${m.skor[0]} - ${m.skor[1]} ${esc(m.dep)}</strong><span>Maç sayfası</span></a>`).join("")}</section>`;
+const takimlar = () => window.LIG.sezonlar.flatMap(s => s.gruplar.flatMap(g => g.takimlar.map(t => ({...t, grup: g, sezon: s}))));
+const takimLink = ad => { const t = takimlar().find(x => x.ad === ad); return t ? `<a class="${biz(ad)}" href="#takim-${t.id}">${esc(ad)}</a>` : esc(ad); };
+const analiz = s => (window.MACLAR||[]).find(m => m.ev === s.ev && m.dep === s.dep);
+const fark = x => x > 0 ? "+" + x : x;
+
+const puanTablosu = (g, secili) => `<div class="puan">${tablo(["#","Takım","O","G","B","M","A:Y","Av","P"], g.takimlar.map((t,i) =>
+  [i+1, t.id === secili ? `<strong>${esc(t.ad)}</strong>` : takimLink(t.ad), t.o, t.g, t.b, t.m, t.ag + ":" + t.yg, fark(t.ag - t.yg), `<strong>${t.p}</strong>`]), [2,3,4,5,6,7,8])}</div>`;
+
+const sonucTablosu = l => tablo(["Tarih","Ev sahibi","Skor","Deplasman",""], l.map(s => { const m = analiz(s);
+  return [esc(s.tarih), takimLink(s.ev), s.skor[0] + " - " + s.skor[1], takimLink(s.dep), m ? `<a href="#${m.id}">Maç analizi</a>` : ""]; }));
+
+function lig(){
+  return window.LIG.sezonlar.map(s => `<section><h2>${esc(window.LIG.ad)} ${esc(s.ad)}</h2><p class="alt">Takım adına tıklayınca takım sayfası açılır.</p>
+    ${s.gruplar.map(g => `<h3>${esc(g.ad)}</h3>${puanTablosu(g)}`).join("")}</section>
+    <section><h2>Sonuçlar</h2>${sonucTablosu(s.sonuclar)}</section>`).join("");
+}
+
+function takim(t){
+  const bizim = t.ad === "Espora FC", l = t.sezon.sonuclar.filter(s => s.ev === t.ad || s.dep === t.ad);
+  return `<p><a href="#lig">Gruplara dön</a></p>
+  <section><h2 class="${biz(t.ad)}">${esc(t.ad)}</h2><p class="alt">${esc(window.LIG.ad)} ${esc(t.sezon.ad)} · ${esc(t.grup.ad)}</p>
+    <div class="kartlar">${[["Maç",t.o],["Galibiyet",t.g],["Beraberlik",t.b],["Mağlubiyet",t.m],["Atılan gol",t.ag],["Yenen gol",t.yg],["Puan",t.p]].map(([k,v])=>`<div><b>${v}</b>${k}</div>`).join("")}</div>
+    <p><a href="https://www.sofascore.com/football/team/${t.slug}/${t.id}" target="_blank" rel="noopener">Sofascore takım sayfası</a></p></section>
+  <section><h2>Maçlar</h2>${l.length ? sonucTablosu(l) : '<p class="eksik">Henüz sonuç yok</p>'}</section>
+  ${bizim ? kadro() : '<section><h2>Kadro</h2><p class="eksik">Eklenecek</p></section>'}
+  <section><h2>${esc(t.grup.ad)} puan durumu</h2>${puanTablosu(t.grup, t.id)}</section>`;
 }
 
 // Oyuncunun maçta aldığı dakika: maç süresi ve değişiklik dakikalarından
@@ -121,7 +145,7 @@ function kadro(){
 function oyuncu(o){
   const l = sicil(o.ad), t = toplam(l), id = (window.SOFA||{})[o.no];
   const koyu = document.documentElement.dataset.theme ? document.documentElement.dataset.theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-  return `<p><a href="#kadro">Kadroya dön</a></p>
+  return `<p><a href="#takim-1086180">Espora FC sayfasına dön</a></p>
   <section><h2>${o.no} ${esc(o.ad)}</h2><p class="alt">${esc(o.mevki)}</p>
     <div class="kartlar">${basliklar.map((b,i)=>`<div><b>${t[i]}</b>${b}</div>`).join("")}</div>
     ${l.length ? "<h3>Maç maç</h3>"+tablo(["Maç","Durum","Dakika","Gol","Asist","Sarı kart"], l.map(x=>[`<a href="#${x.m.id}">${esc(x.m.ev)} ${x.m.skor[0]} - ${x.m.skor[1]} ${esc(x.m.dep)}</a>`, x.ilk?"İlk 11":"Yedekten girdi", x.sure, x.gol, x.asist, x.sari]),[2,3,4,5]) : ""}</section>
@@ -206,7 +230,9 @@ function isi(grid){
 
 function ciz(){
   const h = location.hash.slice(1), m = (window.MACLAR||[]).find(x=>x.id===h), o = window.KADRO.find(x=>h==="oyuncu-"+x.no);
-  $("sayfa").innerHTML = m ? mac(m) : o ? oyuncu(o) : h === "kadro" ? kadro() : maclar();
+  // eski #maclar ve #kadro adresleri Espora FC sayfasını açar
+  const tk = takimlar().find(x => h === "takim-" + x.id || (x.ad === "Espora FC" && (h === "kadro" || h === "maclar")));
+  $("sayfa").innerHTML = m ? mac(m) : o ? oyuncu(o) : tk ? takim(tk) : lig();
   window.scrollTo(0,0);
   if (!m) return;
   const secim = {takim:"Espora FC", yari:"ilk"}, boya = () => {
