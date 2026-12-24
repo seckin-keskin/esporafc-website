@@ -57,6 +57,7 @@ canvas{width:100%;height:auto;display:block;border-radius:6px;margin-top:10px}
 .ikili ul{list-style:none;margin:0;padding:0}
 .ikili li{padding:4px 0;border-bottom:1px solid var(--cizgi)}
 h4{margin:14px 0 4px;font-size:.95rem}
+.sofa{display:block;width:100%;max-width:420px;height:600px;border:0;margin:0 auto}
 .eksik{color:var(--soluk);font-style:italic}
 .kartlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
 .kartlar div{border:1px solid var(--cizgi);border-radius:6px;padding:10px;text-align:center}
@@ -74,6 +75,7 @@ h4{margin:14px 0 4px;font-size:.95rem}
 <main class="ic" id="sayfa"></main>
 
 <script src="data/kadro.js"></script>
+<script src="data/sofascore.js?v=1"></script>
 <!-- Her yeni maç için buraya bir satır eklenir -->
 <script src="data/h01-dumenspor.js?v=3"></script>
 <script>
@@ -93,9 +95,30 @@ function maclar(){
   <section><h2>Maçlar</h2>${[...L].reverse().map(m=>`<a class="macsatir" href="#${m.id}"><span class="alt">${esc(m.lig)}, ${m.hafta}. hafta</span><strong>${esc(m.ev)} ${m.skor[0]} - ${m.skor[1]} ${esc(m.dep)}</strong><span>Maç sayfası</span></a>`).join("")}</section>`;
 }
 
+function sicil(ad){
+  return (window.MACLAR||[]).flatMap(m => {
+    const k = m.kadrolar.find(x=>x.takim==="Espora FC"), bas = k.ilk11.some(s=>s.replace(/^\d+ /,"")===ad),
+      giris = k.degisiklikler.find(s=>s.includes(" "+ad+" girdi"));
+    if (!bas && !giris) return [];
+    return [{m, ilk:bas, yedekten:!bas, gol:m.goller.filter(g=>g.atan===ad).length, asist:m.goller.filter(g=>g.asist===ad).length, sari:(k.sari||[]).filter(s=>s===ad).length}];
+  });
+}
+const toplam = l => [l.length, ...["ilk","yedekten","gol","asist","sari"].map(a=>l.reduce((t,x)=>t+Number(x[a]),0))];
+const basliklar = ["Maç","İlk 11","Yedekten","Gol","Asist","Sarı kart"];
+
 function kadro(){
   const sira = ["Kaleci","Defans","Orta Saha","Forvet"];
-  return `<section><h2>Kadro</h2>${sira.map(mv=>`<h3>${mv}</h3>${tablo(["No","Oyuncu"], window.KADRO.filter(o=>o.mevki===mv).sort((x,y)=>x.no-y.no).map(o=>[o.no, esc(o.ad)]))}`).join("")}</section>`;
+  return `<section><h2>Kadro</h2><p class="alt">Oyuncu adına tıklayınca oyuncu sayfası açılır. İstatistikler sitedeki maçlardan hesaplanır.</p>${sira.map(mv=>`<h3>${mv}</h3>${tablo(["No","Oyuncu",...basliklar], window.KADRO.filter(o=>o.mevki===mv).sort((x,y)=>x.no-y.no).map(o=>[o.no, `<a href="#oyuncu-${o.no}">${esc(o.ad)}</a>`, ...toplam(sicil(o.ad))]),[2,3,4,5,6,7])}`).join("")}</section>`;
+}
+
+function oyuncu(o){
+  const l = sicil(o.ad), t = toplam(l), id = (window.SOFA||{})[o.no];
+  const koyu = document.documentElement.dataset.theme ? document.documentElement.dataset.theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  return `<p><a href="#kadro">Kadroya dön</a></p>
+  <section><h2>${o.no} ${esc(o.ad)}</h2><p class="alt">${esc(o.mevki)}</p>
+    <div class="kartlar">${basliklar.map((b,i)=>`<div><b>${t[i]}</b>${b}</div>`).join("")}</div>
+    ${l.length ? "<h3>Maç maç</h3>"+tablo(["Maç","Durum","Gol","Asist","Sarı kart"], l.map(x=>[`<a href="#${x.m.id}">${esc(x.m.ev)} ${x.m.skor[0]} - ${x.m.skor[1]} ${esc(x.m.dep)}</a>`, x.ilk?"İlk 11":"Yedekten girdi", x.gol, x.asist, x.sari]),[2,3,4]) : ""}</section>
+  <section><h2>Sofascore</h2>${id ? `<iframe class="sofa" title="${esc(o.ad)} Sofascore profili" src="https://widgets.sofascore.com/embed/player/${id}?widgetTheme=${koyu?"dark":"light"}" scrolling="no"></iframe>` : `<p class="eksik">Eklenecek</p>`}</section>`;
 }
 
 function mac(m){
@@ -161,8 +184,8 @@ function isi(grid){
 }
 
 function ciz(){
-  const h = location.hash.slice(1), m = (window.MACLAR||[]).find(x=>x.id===h);
-  $("sayfa").innerHTML = m ? mac(m) : h === "kadro" ? kadro() : maclar();
+  const h = location.hash.slice(1), m = (window.MACLAR||[]).find(x=>x.id===h), o = window.KADRO.find(x=>h==="oyuncu-"+x.no);
+  $("sayfa").innerHTML = m ? mac(m) : o ? oyuncu(o) : h === "kadro" ? kadro() : maclar();
   window.scrollTo(0,0);
   if (!m) return;
   isi(m.isi.tum);
