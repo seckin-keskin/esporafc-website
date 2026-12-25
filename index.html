@@ -324,7 +324,7 @@ function mac(m){
     <p class="orta"><a class="dugme dolu" href="${m.youtube}" target="_blank" rel="noopener">Maçı YouTube'da izle</a></p></section>
 
   <section><h2>Maç özeti</h2>${m.ozet.map(p=>`<p>${esc(p)}</p>`).join("")}
-    <video id="video" controls preload="metadata" playsinline poster="${m.kapak}" src="${m.video}"></video></section>
+    ${m.video ? `<video id="video" controls preload="metadata" playsinline poster="${m.kapak||""}" src="${m.video}"></video>` : ""}</section>
 
   <section><h2>Goller</h2>${tablo(["Dakika","Takım","Golü atan","Asist",""], m.goller.map(g=>[
       g.dakika ? esc(g.dakika) : yok, esc(g.takim), g.atan ? esc(g.atan) : yok, g.asist ? esc(g.asist) : yok,
