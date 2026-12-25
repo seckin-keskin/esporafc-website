@@ -124,6 +124,7 @@ h4{margin:14px 0 4px;font-size:.95rem}
 <!-- Her yeni maç için buraya bir satır eklenir -->
 <script src="data/h01-dumenspor.js?v=31"></script>
 <script src="data/h12-gold-baris.js?v=28"></script>
+<script src="data/h12-gold-baris-test.js?v=1"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -155,7 +156,7 @@ const takimListesi = g => `<div class="sira">${[...g.takimlar].sort((a,b)=>a.ad.
 
 const koyuMu = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches;
 // kutunun içine bağlantı eklenemediği için analiz sayfaları ayrıca listelenir
-const analizListesi = () => (window.MACLAR||[]).map(m => `<a class="macsatir" href="#${m.id}"><span class="alt">${esc(m.lig)}, ${m.hafta}. hafta</span><strong>${esc(m.ev)} ${m.skor[0]} - ${m.skor[1]} ${esc(m.dep)}</strong><span>Maç analizi</span></a>`).reverse().join("");
+const analizListesi = () => (window.MACLAR||[]).map(m => `<a class="macsatir" href="#${m.id}"><span class="alt">${esc(m.lig)}, ${m.hafta}. hafta${m.etiket ? " · " + esc(m.etiket) : ""}</span><strong>${esc(m.ev)} ${m.skor[0]} - ${m.skor[1]} ${esc(m.dep)}</strong><span>Maç analizi</span></a>`).reverse().join("");
 
 function sonuclar(){
   return `<section><h2>Sonuçlar</h2>
@@ -188,7 +189,7 @@ function dakika(m, k, ad){
   return (c ?? m.sure) - (bas ? 0 : g);
 }
 function sicil(ad){
-  return (window.MACLAR||[]).flatMap(m => {
+  return (window.MACLAR||[]).filter(m => !m.etiket).flatMap(m => {  // etiketli kayıt: karşılaştırma için ikinci analiz, toplamlara girmez
     const k = m.kadrolar.find(x=>x.takim==="Espora FC");
     if (!k) return [];
     const bas = k.ilk11.some(s=>s.replace(/^\d+ /,"")===ad),
@@ -328,7 +329,7 @@ function mac(m){
   const t = m.topla;
   return `
   <section>${skorHtml(m)}
-    <p class="alt orta">${esc(m.lig)}, ${m.hafta}. hafta · ${esc(m.saha)} · Tarih: ${m.tarih ? esc(m.tarih) : "eklenecek"}</p>
+    <p class="alt orta">${esc(m.lig)}, ${m.hafta}. hafta · ${esc(m.saha)} · Tarih: ${m.tarih ? esc(m.tarih) : "eklenecek"}${m.etiket ? " · <strong>" + esc(m.etiket) + "</strong>" : ""}</p>
     <p class="orta"><a class="dugme dolu" href="${m.youtube}" target="_blank" rel="noopener">Maçı YouTube'da izle</a></p></section>
 
   ${m.ozet.length || m.video ? `<section><h2>Maç özeti</h2>${m.ozet.map(p=>`<p>${esc(p)}</p>`).join("")}
