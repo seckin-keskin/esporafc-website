@@ -92,7 +92,7 @@ h4{margin:14px 0 4px;font-size:.95rem}
 <script src="data/kadro.js"></script>
 <script src="data/sofascore.js?v=2"></script>
 <!-- Her yeni maç için buraya bir satır eklenir -->
-<script src="data/h01-dumenspor.js?v=15"></script>
+<script src="data/h01-dumenspor.js?v=16"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -244,6 +244,12 @@ function mac(m){
 
   ${m.ceza ? `<section><h2>Rakip ceza sahasında topla buluşma</h2>
     ${tablo(["","Espora FC",esc(m.rakip)], m.ceza.map(([ad,e,d])=>[esc(ad),e,d]),[1,2])}</section>` : ""}
+
+  ${m.atak ? `<section><h2>Atak yönü</h2><p class="alt">Sol ve sağ, hücum eden takıma göre.</p>
+    ${["Espora FC",m.rakip].map((ad,j)=>`<h3 class="${biz(ad)}">${esc(ad)}</h3>`+tablo(["Bölüm","Sol kanat","Orta","Sağ kanat"], m.atak.map(r=>{
+      const l = r[j+1], t = l[0]+l[1]+l[2] || 1;
+      return [esc(r[0]), ...l.map(v=>"%"+Math.round(v/t*100)+" ("+v+")")];
+    }),[1,2,3])).join("")}<p class="alt">Parantez içi: atak sayısı.</p></section>` : ""}
 
   <section><h2>Isı haritası ve saha yerleşimi</h2>
     <div class="sira" id="takim" style="margin-bottom:8px">${[["Espora FC","Espora FC"],[m.rakip,esc(m.rakip)]].map(([k,a],i)=>`<button type="button" class="dugme" data-k="${k}" aria-pressed="${i===0}">${a}</button>`).join("")}</div>
