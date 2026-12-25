@@ -299,7 +299,7 @@ const atakBolumu = m => `<section><h2 class="orta">Atak yönü</h2>
 
 // Topla buluşma haritası: her nokta bir buluşma, kameradaki gerçek yönle
 function bulusmaSaha(m, takim, yari){
-  const l = m.bulusma[takim][yari], sola = (takim === "Espora FC") === (yari === "ilk");
+  const l = m.bulusma[takim][yari], sola = (takim === "Espora FC") === (yari === "ilk") === (m.sola !== false);
   const renk = biz(takim) ? "var(--kirmizi)" : "var(--rakip)";
   const serit = Array.from({length:14}, (_, i) => `<rect x="${i*1000/14}" y="0" width="${1000/14+.5}" height="640" fill="${i%2 ? "#5fa83a" : "#6cb445"}"/>`).join("");
   return `<svg viewBox="-14 -14 1028 668" role="img" aria-label="${esc(takim)} topla buluşma noktaları, ${l.length} buluşma">
@@ -383,7 +383,7 @@ function ciz(){
   if (!m) return;
   const secim = {takim:m.ev, yari:"ilk"}, boya = () => {
     isi(m.isi[secim.takim][secim.yari]);
-    const sola = (secim.takim==="Espora FC") === (secim.yari!=="ikinci");
+    const sola = (secim.takim==="Espora FC") === (secim.yari!=="ikinci") === (m.sola!==false);
     $("yon").textContent = secim.takim + " atak yönü: " + (sola ? "← sağdan sola" : "soldan sağa →") + ". Yalnızca kameranın gösterdiği oyuncular sayıldı; kaleciler dahil değil.";
   };
   boya();
