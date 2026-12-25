@@ -123,7 +123,7 @@ h4{margin:14px 0 4px;font-size:.95rem}
 <script src="data/sofascore.js?v=2"></script>
 <!-- Her yeni maç için buraya bir satır eklenir -->
 <script src="data/h01-dumenspor.js?v=25"></script>
-<script src="data/h12-gold-baris.js?v=13"></script>
+<script src="data/h12-gold-baris.js?v=14"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -252,8 +252,8 @@ function istatistik(m, y){ // y: 0 ilk yarı, 1 ikinci yarı, 2 tüm maç
   if (m.korner){ const t = a => y === 2 ? a[0] + a[1] : a[y]; ekle("Korner", t(m.korner.E), t(m.korner.D)); }
   if (m.ofsayt){ const t = a => y === 2 ? a[0] + a[1] : a[y]; ekle("Ofsayt", t(m.ofsayt.E), t(m.ofsayt.D)); }
   if (m.ceza) ekle("Rakip ceza sahasında topla buluşma", m.ceza[y][1], m.ceza[y][2]);
-  if (m.atak){ const [, e, r] = m.atak[y], top = a => a[0] + a[1] + a[2];
-    ekle("Atak", top(e), top(r)); }
+  if (m.tehlikeli){ const [, e, r] = m.tehlikeli[y];
+    ekle("Tehlikeli atak", e, r); }
   if (m.kosu) ekle("Koşu mesafesi (yaklaşık)", m.kosu.E[k]*m.kosu.saha, m.kosu.D[k]*m.kosu.saha, km);
   return l.map(({ad, v, yaz}) => {
     const t = v[0] + v[1] || 1, takim = [m.ev, m.dep];
