@@ -250,6 +250,7 @@ function istatistik(m, y){ // y: 0 ilk yarı, 1 ikinci yarı, 2 tüm maç
   if (m.pas) ekle("Pas başarısı", m.pas[p][1], m.pas[p][2], yuzde);
   if (m.baski){ const o = m.baski.ozet[k]; ekle("Top rakip yarı sahada", ...o.rakipYari, yuzde); ekle("Top hücum bölgesinde", ...o.hucum, yuzde); }
   if (m.korner){ const t = a => y === 2 ? a[0] + a[1] : a[y]; ekle("Korner", t(m.korner.E), t(m.korner.D)); }
+  if (m.ofsayt){ const t = a => y === 2 ? a[0] + a[1] : a[y]; ekle("Ofsayt", t(m.ofsayt.E), t(m.ofsayt.D)); }
   if (m.ceza) ekle("Rakip ceza sahasında topla buluşma", m.ceza[y][1], m.ceza[y][2]);
   if (m.atak){ const [, e, r] = m.atak[y], top = a => a[0] + a[1] + a[2];
     ekle("Atak", top(e), top(r)); }
@@ -275,6 +276,9 @@ function sutBolumu(m){
 
 const kornerBolumu = m => `<section><details class="acilir"><summary><h2>Kornerler</h2></summary>${["İlk yarı","İkinci yarı"].map((baslik, y) => `<h3>${baslik}</h3>${tablo(["Dakika","Takım",""],
   m.kornerListe.filter(k => k.yari === y).map(k => [esc(k.dk), `<b class="${biz(k.takim) ? "bizim" : "mavi"}">${esc(k.takim)}</b>`, `<a href="${yt(m, k.yt)}" target="_blank" rel="noopener">İzle</a>`]))}`).join("")}</details></section>`;
+
+const ofsaytBolumu = m => `<section><details class="acilir"><summary><h2>Ofsaytlar</h2></summary>${["İlk yarı","İkinci yarı"].map((baslik, y) => `<h3>${baslik}</h3>${tablo(["Dakika","Ofsayta düşen takım",""],
+  m.ofsaytListe.filter(o => o.yari === y).map(o => [esc(o.dk), `<b class="${biz(o.takim) ? "bizim" : "mavi"}">${esc(o.takim)}</b>`, `<a href="${yt(m, o.yt)}" target="_blank" rel="noopener">İzle</a>`]))}`).join("")}</details></section>`;
 
 // Atak yönü: her takım için hücum yarı sahası, oklar yukarı (rakip kale üstte); ok kalınlığı paya göre
 function atakGrafigi(m, y){ // y: 0 ilk yarı, 1 ikinci yarı, 2 tüm maç
@@ -338,6 +342,7 @@ function mac(m){
 
   ${m.sut ? sutBolumu(m) : ""}
   ${m.kornerListe ? kornerBolumu(m) : ""}
+  ${m.ofsaytListe ? ofsaytBolumu(m) : ""}
 
   ${m.atak ? atakBolumu(m) : ""}
 
