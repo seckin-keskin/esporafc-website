@@ -102,6 +102,9 @@ h4{margin:14px 0 4px;font-size:.95rem}
 .kartlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
 .kartlar div{border:1px solid var(--cizgi);border-radius:6px;padding:10px;text-align:center}
 .kartlar b{display:block;font:800 2rem/1.1 var(--baslik)}
+.kartlar .yesil{background:#1b7f3b;border-color:#1b7f3b;color:#fff}
+.kartlar .kirmizi{background:#c8141f;border-color:#c8141f;color:#fff}
+.kartlar .turuncu{background:#f28c1a;border-color:#f28c1a;color:#17130f}
 .macsatir{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;align-items:center;text-decoration:none;color:var(--metin);border:1px solid var(--cizgi);border-radius:8px;padding:14px 16px}
 .macsatir strong{font:700 1.45rem var(--baslik)}
 .macsatir:hover{border-color:var(--kirmizi)}
@@ -167,7 +170,7 @@ function takim(t){
   const bizim = t.ad === "Espora FC", l = t.sezon.sonuclar.filter(s => s.ev === t.ad || s.dep === t.ad);
   return `<p><a href="#lig">Gruplara dön</a></p>
   <section><h2 class="${biz(t.ad)}">${esc(t.ad)}</h2><p class="alt">${esc(window.LIG.ad)} ${esc(t.sezon.ad)} · ${esc(t.grup.ad)}</p>
-    <div class="kartlar">${[["Maç",t.o],["Galibiyet",t.g],["Beraberlik",t.b],["Mağlubiyet",t.m],["Atılan gol",t.ag],["Yenen gol",t.yg],["Puan",t.p]].map(([k,v])=>`<div><b>${v}</b>${k}</div>`).join("")}</div>
+    <div class="kartlar">${[["Maç",t.o],["Galibiyet",t.g,"yesil"],["Beraberlik",t.b,"turuncu"],["Mağlubiyet",t.m,"kirmizi"],["Atılan gol",t.ag,"yesil"],["Yenen gol",t.yg,"kirmizi"],["Puan",t.p]].map(([k,v,r])=>`<div class="${r||""}"><b>${v}</b>${k}</div>`).join("")}</div>
     <p><a href="https://www.sofascore.com/football/team/${t.slug}/${t.id}" target="_blank" rel="noopener">Sofascore takım sayfası</a></p></section>
   <section><h2>Maçlar</h2>${l.length ? sonucTablosu(l) : '<p class="eksik">Henüz sonuç yok</p>'}</section>
   ${bizim ? kadro() : '<section><h2>Kadro</h2><p class="eksik">Eklenecek</p></section>'}
