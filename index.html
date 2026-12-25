@@ -72,6 +72,7 @@ td a{font-weight:600}
 .ist-cubuk.bizim i{background:var(--kirmizi)}
 .ist-bas b:not(.bizim){color:var(--rakip)}
 .ist b.mavi{color:var(--rakip)}
+.tablo b.mavi{color:var(--rakip)}
 .baski{display:flex;gap:2px}
 .baski>div{flex:1;min-width:0;display:flex;flex-direction:column;text-align:center}
 .baski span{display:flex;flex-direction:column;height:70px}
@@ -121,7 +122,7 @@ h4{margin:14px 0 4px;font-size:.95rem}
 <script src="data/kadro.js"></script>
 <script src="data/sofascore.js?v=2"></script>
 <!-- Her yeni maç için buraya bir satır eklenir -->
-<script src="data/h01-dumenspor.js?v=19"></script>
+<script src="data/h01-dumenspor.js?v=21"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -239,6 +240,8 @@ function istatistik(m, y){ // y: 0 ilk yarı, 1 ikinci yarı, 2 tüm maç
   const yuzde = v => "%" + v;
   const gol = biz => m.goller.filter(g => (g.takim === "Espora FC") === biz && (y === 2 || (parseInt(g.dakika) > m.sure/2) === (y === 1))).length;
   ekle("Gol", gol(true), gol(false));
+  if (m.sut){ const say = (biz, isabet) => m.sut.filter(s => (s.takim === "Espora FC") === biz && (y === 2 || s.yari === y) && (!isabet || s.sonuc === "gol" || s.sonuc === "isabetli")).length;
+    ekle("Toplam şut", say(true), say(false)); ekle("İsabetli şut", say(true, true), say(false, true)); }
   if (m.topla) ekle("Topla oynama", m.topla[k], 100 - m.topla[k], yuzde);
   if (m.pas) ekle("Pas başarısı", m.pas[p][1], m.pas[p][2], yuzde);
   if (m.baski){ const o = m.baski.ozet[k]; ekle("Top rakip yarı sahada", ...o.rakipYari, yuzde); ekle("Top hücum bölgesinde", ...o.hucum, yuzde); }
@@ -257,6 +260,14 @@ const istatistikBolumu = m => `<section><h2 class="orta">İstatistikler</h2>
   <div class="sira" id="istYari" style="justify-content:center;margin-bottom:12px">${["İlk yarı","İkinci yarı","Tüm maç"].map((a,i)=>`<button type="button" class="dugme" data-k="${i}" aria-pressed="${i===0}">${a}</button>`).join("")}</div>
   <div class="ist ist-bas"><span></span><b class="${biz(m.ev)}">${esc(m.ev)}</b><span></span><b class="${biz(m.dep)}">${esc(m.dep)}</b><span></span></div>
   <div id="istSatir">${istatistik(m, 0)}</div></section>`;
+
+// Şut listesi: her şut için dakika ve videoda o ana giden bağlantı
+function sutBolumu(m){
+  const ad = {gol:"Gol", isabetli:"İsabetli", isabetsiz:"İsabetsiz", engellendi:"Engellendi"};
+  return `<section><h2>Şutlar</h2>${["İlk yarı","İkinci yarı"].map((baslik, y) => `<h3>${baslik}</h3>${tablo(["Dakika","Takım","Sonuç","Açıklama",""],
+    m.sut.filter(s => s.yari === y).map(s => [esc(s.dk), `<b class="${biz(s.takim) ? "bizim" : "mavi"}">${esc(s.takim)}</b>`, ad[s.sonuc], esc(s.not),
+      s.yt != null ? `<a href="${yt(m, s.yt)}" target="_blank" rel="noopener">İzle</a>` : `<span class="alt">Videoda yok</span>`]))}`).join("")}</section>`;
+}
 
 // Atak yönü: her takım için hücum yarı sahası, oklar yukarı (rakip kale üstte); ok kalınlığı paya göre
 function atakGrafigi(m, y){ // y: 0 ilk yarı, 1 ikinci yarı, 2 tüm maç
@@ -317,6 +328,8 @@ function mac(m){
       (g.yt!=null ? `<a href="${yt(m,g.yt)}" target="_blank" rel="noopener">İzle</a> ` : "") + `<span class="alt">${esc(g.not||"")}</span>`]))}</section>
 
   ${istatistikBolumu(m)}
+
+  ${m.sut ? sutBolumu(m) : ""}
 
   ${m.atak ? atakBolumu(m) : ""}
 
