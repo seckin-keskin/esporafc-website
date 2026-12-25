@@ -46,6 +46,7 @@ th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--cizgi)}
 th{font-weight:600;color:var(--soluk);font-size:.88rem}
 td.s,th.s{text-align:right}
 td a{font-weight:600}
+.bHarita svg{display:block;width:100%;height:auto;border-radius:6px}
 .acilir summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .acilir summary::-webkit-details-marker{display:none}
 .acilir summary h2{margin:0}
@@ -117,7 +118,7 @@ h4{margin:14px 0 4px;font-size:.95rem}
 <script src="data/kadro.js"></script>
 <script src="data/sofascore.js?v=2"></script>
 <!-- Her yeni maç için buraya bir satır eklenir -->
-<script src="data/h01-dumenspor.js?v=16"></script>
+<script src="data/h01-dumenspor.js?v=17"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -279,6 +280,24 @@ const atakBolumu = m => `<section><h2 class="orta">Atak yönü</h2>
   <div class="atakSahalar" id="atakSaha">${atakGrafigi(m, 2)}</div>
   <p class="alt orta">Oklar rakip kaleye doğru. Sol ve sağ, hücum eden takıma göre.</p></section>`;
 
+// Topla buluşma haritası: her nokta bir buluşma, kameradaki gerçek yönle
+function bulusmaSaha(m, takim, yari){
+  const l = m.bulusma[takim][yari], sola = (takim === "Espora FC") === (yari === "ilk");
+  const renk = biz(takim) ? "var(--kirmizi)" : "var(--rakip)";
+  const serit = Array.from({length:14}, (_, i) => `<rect x="${i*1000/14}" y="0" width="${1000/14+.5}" height="640" fill="${i%2 ? "#5fa83a" : "#6cb445"}"/>`).join("");
+  return `<svg viewBox="-14 -14 1028 668" role="img" aria-label="${esc(takim)} topla buluşma noktaları, ${l.length} buluşma">
+    <rect x="-14" y="-14" width="1028" height="668" fill="#5fa83a"/>${serit}
+    <g fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.5"><rect x="0" y="0" width="1000" height="640"/><path d="M500 0V640"/><circle cx="500" cy="320" r="91.5"/>
+    <rect x="0" y="118.5" width="165" height="403"/><rect x="835" y="118.5" width="165" height="403"/><rect x="0" y="228.4" width="55" height="183.2"/><rect x="945" y="228.4" width="55" height="183.2"/>
+    <path d="M165 247A91.5 91.5 0 0 1 165 393M835 247A91.5 91.5 0 0 0 835 393"/><rect x="-11" y="283.4" width="11" height="73.2"/><rect x="1000" y="283.4" width="11" height="73.2"/></g>
+    <g fill="${renk}" stroke="#fff" stroke-width="2">${l.map(([x,y]) => `<circle cx="${x*10}" cy="${y*10}" r="7.5"/>`).join("")}</g></svg>
+    <p class="alt orta">${esc(takim)}: ${l.length} topla buluşma. Atak yönü: ${sola ? "← sağdan sola" : "soldan sağa →"}</p>`;
+}
+const bulusmaBolumu = m => `<section><h2>Topla buluşma haritası</h2>
+  <div class="sira" id="bTakim" style="margin-bottom:8px">${[m.ev, m.dep].map((a,i)=>`<button type="button" class="dugme" data-k="${esc(a)}" aria-pressed="${a==="Espora FC"}">${esc(a)}</button>`).join("")}</div>
+  <div class="sira" id="bYari" style="margin-bottom:8px">${[["ilk","İlk yarı"],["ikinci","İkinci yarı"]].map(([k,a],i)=>`<button type="button" class="dugme" data-k="${k}" aria-pressed="${i===0}">${a}</button>`).join("")}</div>
+  <div class="bHarita" id="bHarita">${bulusmaSaha(m, "Espora FC", "ilk")}</div></section>`;
+
 function mac(m){
   const liste = (l, bos) => l.length ? "<ul>"+l.map(x=>`<li>${esc(x)}</li>`).join("")+"</ul>" : `<p class="eksik">${bos}</p>`;
   const t = m.topla;
@@ -317,6 +336,8 @@ function mac(m){
     ${[1,2].map(y=>`<p class="alt" style="margin:8px 0 0">${y===1?"İlk yarı":"İkinci yarı"}</p><div class="dilimler">${t.dilimler.filter(d=>d[2]===y).map(([d,v])=>`<div class="${v>50?"u":""}"><span>%${v}</span><i style="height:${v*1.6}px"></i><span class="alt">${d}′</span></div>`).join("")}</div>`).join("")}</section>
 
   ${m.baski ? baskiBolumu(m) : ""}
+
+  ${m.bulusma ? bulusmaBolumu(m) : ""}
 
   <section><h2>Isı haritası ve saha yerleşimi</h2>
     <div class="sira" id="takim" style="margin-bottom:8px">${[["Espora FC","Espora FC"],[m.rakip,esc(m.rakip)]].map(([k,a],i)=>`<button type="button" class="dugme" data-k="${k}" aria-pressed="${i===0}">${a}</button>`).join("")}</div>
@@ -362,6 +383,9 @@ function ciz(){
     $("istYari").querySelectorAll("button").forEach(o=>o.setAttribute("aria-pressed", o===b)); $("istSatir").innerHTML = istatistik(m, +b.dataset.k); };
   if ($("atakYari")) $("atakYari").onclick = e => { const b = e.target.closest("button"); if (!b) return;
     $("atakYari").querySelectorAll("button").forEach(o=>o.setAttribute("aria-pressed", o===b)); $("atakSaha").innerHTML = atakGrafigi(m, +b.dataset.k); };
+  const bSecim = {bTakim:"Espora FC", bYari:"ilk"};
+  ["bTakim","bYari"].forEach(id => { if ($(id)) $(id).onclick = e => { const b = e.target.closest("button"); if (!b) return;
+    $(id).querySelectorAll("button").forEach(o=>o.setAttribute("aria-pressed", o===b)); bSecim[id] = b.dataset.k; $("bHarita").innerHTML = bulusmaSaha(m, bSecim.bTakim, bSecim.bYari); }; });
   ["takim","yari"].forEach(id => $(id).onclick = e => { const b = e.target.closest("button"); if (!b) return;
     $(id).querySelectorAll("button").forEach(o=>o.setAttribute("aria-pressed", o===b)); secim[id] = b.dataset.k; boya(); });
 }
