@@ -123,12 +123,14 @@ h4{margin:14px 0 4px;font-size:.95rem}
 <script src="data/sofascore.js?v=2"></script>
 <!-- Her yeni maç için buraya bir satır eklenir -->
 <script src="data/h01-dumenspor.js?v=24"></script>
+<script src="data/h12-gold-baris.js?v=1"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const yok = '<span class="eksik">Eklenecek</span>';
 const yt = (m, t) => m.youtube + (t != null ? "&t=" + t + "s" : "");
-const biz = ad => ad === "Espora FC" ? "bizim" : "";
+let BIZ = "Espora FC"; // açık maç sayfasında kırmızı gösterilen takım
+const biz = ad => ad === BIZ ? "bizim" : "";
 const skorHtml = m => `<div class="skor"><div class="tk ${biz(m.ev)}">${takimLink(m.ev)}</div><div class="sy">${m.skor[0]} - ${m.skor[1]}</div><div class="tk ${biz(m.dep)}">${takimLink(m.dep)}</div></div>`;
 const tablo = (bas, satirlar, sag=[]) => `<div class="tablo"><table><thead><tr>${bas.map((b,i)=>`<th class="${sag.includes(i)?"s":""}">${b}</th>`).join("")}</tr></thead><tbody>${satirlar.map(r=>`<tr>${r.map((h,i)=>`<td class="${sag.includes(i)?"s":""}">${h}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 
@@ -153,7 +155,7 @@ const takimListesi = g => `<div class="sira">${[...g.takimlar].sort((a,b)=>a.ad.
 
 const koyuMu = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches;
 // kutunun içine bağlantı eklenemediği için analiz sayfaları ayrıca listelenir
-const analizListesi = () => (window.MACLAR||[]).map(m => `<a class="macsatir" href="#${m.id}"><span class="alt">${m.hafta}. hafta</span><strong>${esc(m.ev)} ${m.skor[0]} - ${m.skor[1]} ${esc(m.dep)}</strong><span>Maç analizi</span></a>`).reverse().join("");
+const analizListesi = () => (window.MACLAR||[]).map(m => `<a class="macsatir" href="#${m.id}"><span class="alt">${esc(m.lig)}, ${m.hafta}. hafta</span><strong>${esc(m.ev)} ${m.skor[0]} - ${m.skor[1]} ${esc(m.dep)}</strong><span>Maç analizi</span></a>`).reverse().join("");
 
 function sonuclar(){
   return `<section><h2>Sonuçlar</h2>
@@ -187,7 +189,9 @@ function dakika(m, k, ad){
 }
 function sicil(ad){
   return (window.MACLAR||[]).flatMap(m => {
-    const k = m.kadrolar.find(x=>x.takim==="Espora FC"), bas = k.ilk11.some(s=>s.replace(/^\d+ /,"")===ad),
+    const k = m.kadrolar.find(x=>x.takim==="Espora FC");
+    if (!k) return [];
+    const bas = k.ilk11.some(s=>s.replace(/^\d+ /,"")===ad),
       giris = k.degisiklikler.find(s=>s.includes(" "+ad+" girdi"));
     if (!bas && !giris) return [];
     return [{m, sure:dakika(m,k,ad), ilk:bas, yedekten:!bas, gol:m.goller.filter(g=>g.atan===ad).length, asist:m.goller.filter(g=>g.asist===ad).length, sari:(k.sari||[]).filter(s=>s===ad).length}];
@@ -224,23 +228,23 @@ function baskiBolumu(m){
     const l = m.baski.dakikalar.filter(d => d[0] === n);
     return `<p class="alt" style="margin:14px 0 4px">${n}. yarı</p><div class="baski">${l.map(([,dk,e,r]) => {
       const gol = m.goller.some(g => parseInt(g.dakika) === dk && (n === 2) === (dk > m.sure/2));
-      return `<div title="${dk}. dakika: Espora FC %${e??"-"}, ${esc(m.rakip)} %${r??"-"}"><span class="ust"><i style="height:${(e||0)/enBuyuk*100}%"></i></span><span class="altyarim"><i style="height:${(r||0)/enBuyuk*100}%"></i></span><small>${gol?"⚽":dk%5===0?dk:""}</small></div>`; }).join("")}</div>`;
+      return `<div title="${dk}. dakika: ${esc(BIZ)} %${e??"-"}, ${esc(m.rakip)} %${r??"-"}"><span class="ust"><i style="height:${(e||0)/enBuyuk*100}%"></i></span><span class="altyarim"><i style="height:${(r||0)/enBuyuk*100}%"></i></span><small>${gol?"⚽":dk%5===0?dk:""}</small></div>`; }).join("")}</div>`;
   };
   const o = m.baski.ozet;
   return `<section><h2>Baskı grafiği</h2>
-    <p class="alt">Her sütun bir dakika. Yukarı: Espora FC hücum bölgesinde. Aşağı: ${esc(m.rakip)} hücum bölgesinde.</p>
+    <p class="alt">Her sütun bir dakika. Yukarı: ${esc(BIZ)} hücum bölgesinde. Aşağı: ${esc(m.rakip)} hücum bölgesinde.</p>
     ${yari(1)}${yari(2)}
 </section>`;
 }
 
 // İki takımın istatistikleri yan yana: ev sahibi solda, deplasman sağda (yalnız verisi olan satırlar)
 function istatistik(m, y){ // y: 0 ilk yarı, 1 ikinci yarı, 2 tüm maç
-  const k = ["ilk","ikinci","tum"][y], p = y === 2 ? 0 : y + 1, E = m.ev === "Espora FC" ? 0 : 1, l = [];
+  const k = ["ilk","ikinci","tum"][y], p = y === 2 ? 0 : y + 1, E = m.ev === BIZ ? 0 : 1, l = [];
   const ekle = (ad, e, r, yaz = v => v) => l.push({ad, v: E ? [r, e] : [e, r], yaz});
   const yuzde = v => "%" + v;
-  const gol = biz => m.goller.filter(g => (g.takim === "Espora FC") === biz && (y === 2 || (parseInt(g.dakika) > m.sure/2) === (y === 1))).length;
+  const gol = biz => m.goller.filter(g => (g.takim === BIZ) === biz && (y === 2 || (parseInt(g.dakika) > m.sure/2) === (y === 1))).length;
   ekle("Gol", gol(true), gol(false));
-  if (m.sut){ const say = (biz, isabet) => m.sut.filter(s => (s.takim === "Espora FC") === biz && (y === 2 || s.yari === y) && (!isabet || s.sonuc === "gol" || s.sonuc === "isabetli")).length;
+  if (m.sut){ const say = (biz, isabet) => m.sut.filter(s => (s.takim === BIZ) === biz && (y === 2 || s.yari === y) && (!isabet || s.sonuc === "gol" || s.sonuc === "isabetli")).length;
     ekle("Toplam şut", say(true), say(false)); ekle("İsabetli şut", say(true, true), say(false, true)); }
   if (m.topla) ekle("Topla oynama", m.topla[k], 100 - m.topla[k], yuzde);
   if (m.pas) ekle("Pas başarısı", m.pas[p][1], m.pas[p][2], yuzde);
@@ -274,7 +278,7 @@ const kornerBolumu = m => `<section><details class="acilir"><summary><h2>Kornerl
 
 // Atak yönü: her takım için hücum yarı sahası, oklar yukarı (rakip kale üstte); ok kalınlığı paya göre
 function atakGrafigi(m, y){ // y: 0 ilk yarı, 1 ikinci yarı, 2 tüm maç
-  const E = m.ev === "Espora FC" ? 0 : 1, takimlar = [m.ev, m.dep];
+  const E = m.ev === BIZ ? 0 : 1, takimlar = [m.ev, m.dep];
   return takimlar.map((ad, j) => {
     const l = m.atak[y][(j === E) ? 1 : 2], top = l[0]+l[1]+l[2], enCok = Math.max(...l);
     const renk = biz(ad) ? "var(--kirmizi)" : "var(--rakip)";
@@ -299,7 +303,7 @@ const atakBolumu = m => `<section><h2 class="orta">Atak yönü</h2>
 
 // Topla buluşma haritası: her nokta bir buluşma, kameradaki gerçek yönle
 function bulusmaSaha(m, takim, yari){
-  const l = m.bulusma[takim][yari], sola = (takim === "Espora FC") === (yari === "ilk") === (m.sola !== false);
+  const l = m.bulusma[takim][yari], sola = (takim === BIZ) === (yari === "ilk") === (m.sola !== false);
   const renk = biz(takim) ? "var(--kirmizi)" : "var(--rakip)";
   const serit = Array.from({length:14}, (_, i) => `<rect x="${i*1000/14}" y="0" width="${1000/14+.5}" height="640" fill="${i%2 ? "#5fa83a" : "#6cb445"}"/>`).join("");
   return `<svg viewBox="-14 -14 1028 668" role="img" aria-label="${esc(takim)} topla buluşma noktaları, ${l.length} buluşma">
@@ -311,9 +315,9 @@ function bulusmaSaha(m, takim, yari){
     <p class="alt orta">${esc(takim)}: ${l.length} topla buluşma. Atak yönü: ${sola ? "← sağdan sola" : "soldan sağa →"}</p>`;
 }
 const bulusmaBolumu = m => `<section><h2>Topla buluşma haritası</h2>
-  <div class="sira" id="bTakim" style="margin-bottom:8px">${[m.ev, m.dep].map((a,i)=>`<button type="button" class="dugme" data-k="${esc(a)}" aria-pressed="${a==="Espora FC"}">${esc(a)}</button>`).join("")}</div>
+  <div class="sira" id="bTakim" style="margin-bottom:8px">${[m.ev, m.dep].map((a,i)=>`<button type="button" class="dugme" data-k="${esc(a)}" aria-pressed="${a===BIZ}">${esc(a)}</button>`).join("")}</div>
   <div class="sira" id="bYari" style="margin-bottom:8px">${[["ilk","İlk yarı"],["ikinci","İkinci yarı"]].map(([k,a],i)=>`<button type="button" class="dugme" data-k="${k}" aria-pressed="${i===0}">${a}</button>`).join("")}</div>
-  <div class="bHarita" id="bHarita">${bulusmaSaha(m, "Espora FC", "ilk")}</div></section>`;
+  <div class="bHarita" id="bHarita">${bulusmaSaha(m, BIZ, "ilk")}</div></section>`;
 
 function mac(m){
   const liste = (l, bos) => l.length ? "<ul>"+l.map(x=>`<li>${esc(x)}</li>`).join("")+"</ul>" : `<p class="eksik">${bos}</p>`;
@@ -323,8 +327,8 @@ function mac(m){
     <p class="alt orta">${esc(m.lig)}, ${m.hafta}. hafta · ${esc(m.saha)} · Tarih: ${m.tarih ? esc(m.tarih) : "eklenecek"}</p>
     <p class="orta"><a class="dugme dolu" href="${m.youtube}" target="_blank" rel="noopener">Maçı YouTube'da izle</a></p></section>
 
-  <section><h2>Maç özeti</h2>${m.ozet.map(p=>`<p>${esc(p)}</p>`).join("")}
-    ${m.video ? `<video id="video" controls preload="metadata" playsinline poster="${m.kapak||""}" src="${m.video}"></video>` : ""}</section>
+  ${m.ozet.length || m.video ? `<section><h2>Maç özeti</h2>${m.ozet.map(p=>`<p>${esc(p)}</p>`).join("")}
+    ${m.video ? `<video id="video" controls preload="metadata" playsinline poster="${m.kapak||""}" src="${m.video}"></video>` : ""}</section>` : ""}
 
   <section><h2>Goller</h2>${tablo(["Dakika","Takım","Golü atan","Asist",""], m.goller.map(g=>[
       g.dakika ? esc(g.dakika) : yok, esc(g.takim), g.atan ? esc(g.atan) : yok, g.asist ? esc(g.asist) : yok,
@@ -337,23 +341,23 @@ function mac(m){
 
   ${m.atak ? atakBolumu(m) : ""}
 
-  <section><details class="acilir"><summary><h2>İlk 11, yedekler, değişiklikler</h2></summary>
+  ${m.kadrolar.length ? `<section><details class="acilir"><summary><h2>İlk 11, yedekler, değişiklikler</h2></summary>
     <div class="ikili">${m.kadrolar.map(k=>`<div><h3 class="${biz(k.takim)}">${esc(k.takim)} (${esc(k.dizilis)})</h3>
       ${k.td?`<p class="alt">Teknik direktör: ${esc(k.td)}</p>`:""}
       <h4>İlk 11</h4>${liste(sureli(m,k,k.ilk11),"Eklenecek")}
       <h4>Yedekler</h4>${liste(sureli(m,k,k.yedekler),"Eklenecek")}
       <h4>Oyuncu değişiklikleri</h4>${liste(k.degisiklikler,"Yok")}
-      <h4>Sarı kart</h4>${liste(k.sari,"Yok")}</div>`).join("")}</div></details></section>
+      <h4>Sarı kart</h4>${liste(k.sari,"Yok")}</div>`).join("")}</div></details></section>` : ""}
 
   ${m.baski ? baskiBolumu(m) : ""}
 
   ${m.bulusma ? bulusmaBolumu(m) : ""}
 
-  <section><h2>Isı haritası ve saha yerleşimi</h2>
+  ${m.isi ? `<section><h2>Isı haritası ve saha yerleşimi</h2>
     <div class="sira" id="takim" style="margin-bottom:8px">${[m.ev, m.dep].map((a,i)=>`<button type="button" class="dugme" data-k="${esc(a)}" aria-pressed="${i===0}">${esc(a)}</button>`).join("")}</div>
     <div class="sira" id="yari" style="margin-bottom:8px">${[["ilk","İlk yarı"],["ikinci","İkinci yarı"]].map(([k,a],i)=>`<button type="button" class="dugme" data-k="${k}" aria-pressed="${i===0}">${a}</button>`).join("")}</div>
     <canvas id="saha" width="1000" height="640" role="img" aria-label="Takım ısı haritası"></canvas>
-    <p class="alt" id="yon"></p></section>`;
+    <p class="alt" id="yon"></p></section>` : ""}`;
 }
 
 function isi(grid){
@@ -374,6 +378,7 @@ function isi(grid){
 
 function ciz(){
   const h = location.hash.slice(1), m = (window.MACLAR||[]).find(x=>x.id===h), o = window.KADRO.find(x=>h==="oyuncu-"+x.no);
+  BIZ = (m && m.biz) || "Espora FC";
   // eski #maclar ve #kadro adresleri Espora FC sayfasını açar
   const tk = takimlar().find(x => h === "takim-" + x.id || (x.ad === "Espora FC" && (h === "kadro" || h === "maclar")));
   $("sayfa").innerHTML = m ? mac(m) : o ? oyuncu(o) : tk ? takim(tk) : h === "sonuclar" ? sonuclar() : h === "analizler" ? analizler() : lig();
@@ -383,19 +388,19 @@ function ciz(){
   if (!m) return;
   const secim = {takim:m.ev, yari:"ilk"}, boya = () => {
     isi(m.isi[secim.takim][secim.yari]);
-    const sola = (secim.takim==="Espora FC") === (secim.yari!=="ikinci") === (m.sola!==false);
+    const sola = (secim.takim===BIZ) === (secim.yari!=="ikinci") === (m.sola!==false);
     $("yon").textContent = secim.takim + " atak yönü: " + (sola ? "← sağdan sola" : "soldan sağa →") + ". Yalnızca kameranın gösterdiği oyuncular sayıldı; kaleciler dahil değil.";
   };
-  boya();
+  if (m.isi) boya();
   $("istYari").onclick = e => { const b = e.target.closest("button"); if (!b) return;
     $("istYari").querySelectorAll("button").forEach(o=>o.setAttribute("aria-pressed", o===b)); $("istSatir").innerHTML = istatistik(m, +b.dataset.k); };
   if ($("atakYari")) $("atakYari").onclick = e => { const b = e.target.closest("button"); if (!b) return;
     $("atakYari").querySelectorAll("button").forEach(o=>o.setAttribute("aria-pressed", o===b)); $("atakSaha").innerHTML = atakGrafigi(m, +b.dataset.k); };
-  const bSecim = {bTakim:"Espora FC", bYari:"ilk"};
+  const bSecim = {bTakim:BIZ, bYari:"ilk"};
   ["bTakim","bYari"].forEach(id => { if ($(id)) $(id).onclick = e => { const b = e.target.closest("button"); if (!b) return;
     $(id).querySelectorAll("button").forEach(o=>o.setAttribute("aria-pressed", o===b)); bSecim[id] = b.dataset.k; $("bHarita").innerHTML = bulusmaSaha(m, bSecim.bTakim, bSecim.bYari); }; });
-  ["takim","yari"].forEach(id => $(id).onclick = e => { const b = e.target.closest("button"); if (!b) return;
-    $(id).querySelectorAll("button").forEach(o=>o.setAttribute("aria-pressed", o===b)); secim[id] = b.dataset.k; boya(); });
+  ["takim","yari"].forEach(id => { if ($(id)) $(id).onclick = e => { const b = e.target.closest("button"); if (!b) return;
+    $(id).querySelectorAll("button").forEach(o=>o.setAttribute("aria-pressed", o===b)); secim[id] = b.dataset.k; boya(); }; });
 }
 addEventListener("hashchange", ciz);
 ciz();
