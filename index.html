@@ -269,8 +269,8 @@ const istatistikBolumu = m => `<section><h2 class="orta">İstatistikler</h2>
 // Şut listesi: her şut için dakika ve videoda o ana giden bağlantı
 function sutBolumu(m){
   const ad = {gol:"Gol", isabetli:"İsabetli", isabetsiz:"İsabetsiz", engellendi:"Engellendi"};
-  return `<section><details class="acilir"><summary><h2>Şutlar</h2></summary>${["İlk yarı","İkinci yarı"].map((baslik, y) => `<h3>${baslik}</h3>${tablo(["Dakika","Takım","Sonuç","Açıklama",""],
-    m.sut.filter(s => s.yari === y).map(s => [esc(s.dk), `<b class="${biz(s.takim) ? "bizim" : "mavi"}">${esc(s.takim)}</b>`, ad[s.sonuc], esc(s.not),
+  return `<section><details class="acilir"><summary><h2>Şutlar</h2></summary>${["İlk yarı","İkinci yarı"].map((baslik, y) => `<h3>${baslik}</h3>${tablo(["Dakika","Takım","Sonuç",""],
+    m.sut.filter(s => s.yari === y).map(s => [esc(s.dk), `<b class="${biz(s.takim) ? "bizim" : "mavi"}">${esc(s.takim)}</b>`, ad[s.sonuc],
       s.yt != null ? `<a href="${yt(m, s.yt)}" target="_blank" rel="noopener">İzle</a>` : `<span class="alt">Videoda yok</span>`]))}`).join("")}</details></section>`;
 }
 
