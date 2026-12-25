@@ -228,7 +228,7 @@ function baskiBolumu(m){
     const l = m.baski.dakikalar.filter(d => d[0] === n);
     return `<p class="alt" style="margin:14px 0 4px">${n}. yarı</p><div class="baski">${l.map(([,dk,e,r]) => {
       const gol = m.goller.some(g => parseInt(g.dakika) === dk && (n === 2) === (dk > m.sure/2));
-      return `<div title="${dk}. dakika: ${esc(BIZ)} %${e??"-"}, ${esc(m.rakip)} %${r??"-"}"><span class="ust"><i style="height:${(e||0)/enBuyuk*100}%"></i></span><span class="altyarim"><i style="height:${(r||0)/enBuyuk*100}%"></i></span><small>${gol?"⚽":dk%5===0?dk:""}</small></div>`; }).join("")}</div>`;
+      return `<div title="${dk}. dakika"><span class="ust"><i style="height:${(e||0)/enBuyuk*100}%"></i></span><span class="altyarim"><i style="height:${(r||0)/enBuyuk*100}%"></i></span><small>${gol?"⚽":dk%5===0?dk:""}</small></div>`; }).join("")}</div>`;
   };
   const o = m.baski.ozet;
   return `<section><h2>Baskı grafiği</h2>
