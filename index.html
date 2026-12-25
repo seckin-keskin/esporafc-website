@@ -118,7 +118,7 @@ h4{margin:14px 0 4px;font-size:.95rem}
 <script src="data/kadro.js"></script>
 <script src="data/sofascore.js?v=2"></script>
 <!-- Her yeni maç için buraya bir satır eklenir -->
-<script src="data/h01-dumenspor.js?v=17"></script>
+<script src="data/h01-dumenspor.js?v=18"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -240,6 +240,7 @@ function istatistik(m, y){ // y: 0 ilk yarı, 1 ikinci yarı, 2 tüm maç
   if (m.pas) ekle("Pas başarısı", m.pas[p][1], m.pas[p][2], yuzde);
   if (m.pasAdet){ const [e, r] = m.pasAdet[p]; ekle("Başarılı pas", e[0], r[0]); ekle("Toplam pas", e[1], r[1]); }
   if (m.baski){ const o = m.baski.ozet[k]; ekle("Top rakip yarı sahada", ...o.rakipYari, yuzde); ekle("Top hücum bölgesinde", ...o.hucum, yuzde); }
+  if (m.korner){ const t = a => y === 2 ? a[0] + a[1] : a[y]; ekle("Korner", t(m.korner.E), t(m.korner.D)); }
   if (m.ceza) ekle("Ceza sahasında topla buluşma", m.ceza[y][1], m.ceza[y][2]);
   if (m.atak){ const [, e, r] = m.atak[y], top = a => a[0] + a[1] + a[2];
     ekle("Atak", top(e), top(r)); }
@@ -325,16 +326,6 @@ function mac(m){
       <h4>Oyuncu değişiklikleri</h4>${liste(k.degisiklikler,"Yok")}
       <h4>Sarı kart</h4>${liste(k.sari,"Yok")}</div>`).join("")}</div></details></section>
 
-  <section><h2>Topla oynama</h2>
-    <h3>Takım karşılaştırması</h3>
-    ${tablo(["","Espora FC",esc(m.rakip)], [
-      ["Topla geçen süre", sure(t.E.seconds), sure(t.D.seconds)],
-      ["Topla: kendi savunma bölgesinde", "%"+t.E.thirds[0], "%"+t.D.thirds[0]],
-      ["Topla: orta sahada", "%"+t.E.thirds[1], "%"+t.D.thirds[1]],
-      ["Topla: hücum bölgesinde", "%"+t.E.thirds[2], "%"+t.D.thirds[2]]],[1,2])}
-    <h3>Maç dakikasına göre Espora FC</h3>
-    ${[1,2].map(y=>`<p class="alt" style="margin:8px 0 0">${y===1?"İlk yarı":"İkinci yarı"}</p><div class="dilimler">${t.dilimler.filter(d=>d[2]===y).map(([d,v])=>`<div class="${v>50?"u":""}"><span>%${v}</span><i style="height:${v*1.6}px"></i><span class="alt">${d}′</span></div>`).join("")}</div>`).join("")}</section>
-
   ${m.baski ? baskiBolumu(m) : ""}
 
   ${m.bulusma ? bulusmaBolumu(m) : ""}
@@ -343,9 +334,7 @@ function mac(m){
     <div class="sira" id="takim" style="margin-bottom:8px">${[["Espora FC","Espora FC"],[m.rakip,esc(m.rakip)]].map(([k,a],i)=>`<button type="button" class="dugme" data-k="${k}" aria-pressed="${i===0}">${a}</button>`).join("")}</div>
     <div class="sira" id="yari" style="margin-bottom:8px">${[["ilk","İlk yarı"],["ikinci","İkinci yarı"]].map(([k,a],i)=>`<button type="button" class="dugme" data-k="${k}" aria-pressed="${i===0}">${a}</button>`).join("")}</div>
     <canvas id="saha" width="1000" height="640" role="img" aria-label="Takım ısı haritası"></canvas>
-    <p class="alt" id="yon"></p>
-    <h3>Oyuncu konumlarının bölgelere dağılımı</h3>
-    ${["Espora FC",m.rakip].map((ad,j)=>`<p class="alt" style="margin:8px 0 0">${esc(ad)}</p>`+tablo(["Bölüm","Savunma","Orta saha","Hücum"], m.bolgeler.filter(r=>r[0]!=="Tüm maç").map(r=>[esc(r[0]),...r[j+1].map(v=>"%"+v)]),[1,2,3])).join("")}</section>`;
+    <p class="alt" id="yon"></p></section>`;
 }
 
 function isi(grid){
