@@ -46,6 +46,13 @@ th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--cizgi)}
 th{font-weight:600;color:var(--soluk);font-size:.88rem}
 td.s,th.s{text-align:right}
 td a{font-weight:600}
+.baski{display:flex;gap:2px}
+.baski>div{flex:1;min-width:0;display:flex;flex-direction:column;text-align:center}
+.baski span{display:flex;flex-direction:column;height:70px}
+.baski .ust{justify-content:flex-end;border-bottom:1px solid var(--soluk)}
+.baski i{display:block;background:var(--rakip);border-radius:0 0 3px 3px}
+.baski .ust i{background:var(--kirmizi);border-radius:3px 3px 0 0}
+.baski small{height:18px;font-size:.72rem;color:var(--soluk)}
 .fikstur{display:block;width:100%;max-width:620px;height:800px;border:0;margin:0 auto}
 .puanKutu{display:block;width:100%;max-width:768px;height:923px;border:0;margin:0 auto}
 .puan th,.puan td{padding-left:6px;padding-right:6px}
@@ -85,7 +92,7 @@ h4{margin:14px 0 4px;font-size:.95rem}
 <script src="data/kadro.js"></script>
 <script src="data/sofascore.js?v=2"></script>
 <!-- Her yeni maç için buraya bir satır eklenir -->
-<script src="data/h01-dumenspor.js?v=13"></script>
+<script src="data/h01-dumenspor.js?v=14"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -181,6 +188,23 @@ const sure = s => Math.floor(s/60) + " dk " + String(s%60).padStart(2,"0") + " s
 
 const km = x => (x/1000).toFixed(x<10000?2:1).replace(".",",") + " km";
 
+function baskiBolumu(m){
+  const enBuyuk = Math.max(1, ...m.baski.dakikalar.flatMap(d => [d[2]||0, d[3]||0]));
+  const yari = n => {
+    const l = m.baski.dakikalar.filter(d => d[0] === n);
+    return `<p class="alt" style="margin:14px 0 4px">${n}. yarı</p><div class="baski">${l.map(([,dk,e,r]) => {
+      const gol = m.goller.some(g => parseInt(g.dakika) === dk && (n === 2) === (dk > m.sure/2));
+      return `<div title="${dk}. dakika: Espora FC %${e??"-"}, ${esc(m.rakip)} %${r??"-"}"><span class="ust"><i style="height:${(e||0)/enBuyuk*100}%"></i></span><span class="altyarim"><i style="height:${(r||0)/enBuyuk*100}%"></i></span><small>${gol?"⚽":dk%5===0?dk:""}</small></div>`; }).join("")}</div>`;
+  };
+  const o = m.baski.ozet;
+  return `<section><h2>Baskı grafiği</h2>
+    <p class="alt">Her sütun bir dakika. Yukarı: Espora FC hücum bölgesinde. Aşağı: ${esc(m.rakip)} hücum bölgesinde.</p>
+    ${yari(1)}${yari(2)}
+    <h3>Topun bulunduğu yer</h3>
+    ${tablo(["","Espora FC",esc(m.rakip)], [["Rakip yarı sahada", "rakipYari"], ["Hücum bölgesinde", "hucum"]].flatMap(([ad,k]) =>
+      [["Tüm maç","tum"],["İlk yarı","ilk"],["İkinci yarı","ikinci"]].map(([z,y]) => [ad+", "+z.toLocaleLowerCase("tr"), "%"+o[y][k][0], "%"+o[y][k][1]])),[1,2])}</section>`;
+}
+
 function mac(m){
   const liste = (l, bos) => l.length ? "<ul>"+l.map(x=>`<li>${esc(x)}</li>`).join("")+"</ul>" : `<p class="eksik">${bos}</p>`;
   const t = m.topla;
@@ -215,6 +239,8 @@ function mac(m){
     <h3>Maç dakikasına göre Espora FC</h3>
     ${[1,2].map(y=>`<p class="alt" style="margin:8px 0 0">${y===1?"İlk yarı":"İkinci yarı"}</p><div class="dilimler">${t.dilimler.filter(d=>d[2]===y).map(([d,v])=>`<div class="${v>50?"u":""}"><span>%${v}</span><i style="height:${v*1.6}px"></i><span class="alt">${d}′</span></div>`).join("")}</div>`).join("")}
     <p class="alt">Video görüntüsünden saniyede 5 kare incelenerek otomatik ölçüldü. Yaklaşık değerlerdir. Oyunda geçen süre: ${ondalik(t.oyunda)} dk. Kayıt maçın 4. dakikasında başlıyor.</p></section>
+
+  ${m.baski ? baskiBolumu(m) : ""}
 
   <section><h2>Isı haritası ve saha yerleşimi</h2>
     <div class="sira" id="takim" style="margin-bottom:8px">${[["Espora FC","Espora FC"],[m.rakip,esc(m.rakip)]].map(([k,a],i)=>`<button type="button" class="dugme" data-k="${k}" aria-pressed="${i===0}">${a}</button>`).join("")}</div>
