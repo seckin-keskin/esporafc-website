@@ -330,7 +330,7 @@ function mac(m){
   ${m.bulusma ? bulusmaBolumu(m) : ""}
 
   <section><h2>Isı haritası ve saha yerleşimi</h2>
-    <div class="sira" id="takim" style="margin-bottom:8px">${[["Espora FC","Espora FC"],[m.rakip,esc(m.rakip)]].map(([k,a],i)=>`<button type="button" class="dugme" data-k="${k}" aria-pressed="${i===0}">${a}</button>`).join("")}</div>
+    <div class="sira" id="takim" style="margin-bottom:8px">${[m.ev, m.dep].map((a,i)=>`<button type="button" class="dugme" data-k="${esc(a)}" aria-pressed="${i===0}">${esc(a)}</button>`).join("")}</div>
     <div class="sira" id="yari" style="margin-bottom:8px">${[["ilk","İlk yarı"],["ikinci","İkinci yarı"]].map(([k,a],i)=>`<button type="button" class="dugme" data-k="${k}" aria-pressed="${i===0}">${a}</button>`).join("")}</div>
     <canvas id="saha" width="1000" height="640" role="img" aria-label="Takım ısı haritası"></canvas>
     <p class="alt" id="yon"></p></section>`;
@@ -361,7 +361,7 @@ function ciz(){
   document.querySelectorAll("nav a").forEach(n => n.getAttribute("href") === bolum ? n.setAttribute("aria-current", "page") : n.removeAttribute("aria-current"));
   window.scrollTo(0,0);
   if (!m) return;
-  const secim = {takim:"Espora FC", yari:"ilk"}, boya = () => {
+  const secim = {takim:m.ev, yari:"ilk"}, boya = () => {
     isi(m.isi[secim.takim][secim.yari]);
     const sola = (secim.takim==="Espora FC") === (secim.yari!=="ikinci");
     $("yon").textContent = secim.takim + " atak yönü: " + (sola ? "← sağdan sola" : "soldan sağa →") + ". Yalnızca kameranın gösterdiği oyuncular sayıldı; kaleciler dahil değil.";
