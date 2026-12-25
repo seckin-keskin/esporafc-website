@@ -46,6 +46,16 @@ th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--cizgi)}
 th{font-weight:600;color:var(--soluk);font-size:.88rem}
 td.s,th.s{text-align:right}
 td a{font-weight:600}
+.atakSahalar{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.atakSahalar figure{margin:0 auto;width:100%;max-width:360px}
+.atakSahalar figcaption{text-align:center;font:700 1.25rem var(--baslik);margin-bottom:6px}
+.atakSahalar figcaption.mavi{color:var(--rakip)}
+.atakSahalar figcaption span{color:var(--soluk);font:500 .9rem var(--govde);margin-left:6px}
+.atakSahalar svg{display:block;width:100%;height:auto}
+.atakSahalar text{fill:var(--metin);font:500 14px var(--govde);text-anchor:middle}
+.atakSahalar .yuzde{font:800 28px var(--baslik)}
+.atakSahalar .soluk{fill:var(--soluk)}
+.atakSahalar .cizgi{fill:none;stroke:var(--soluk);stroke-width:1.5;opacity:.55;pointer-events:none}
 .ist{display:grid;grid-template-columns:minmax(36px,1fr) 58px minmax(0,1.5fr) 58px minmax(36px,1fr);gap:8px;align-items:center;text-align:center;padding:6px 0;border-bottom:1px solid var(--cizgi);font-size:.93rem}
 .ist b{white-space:nowrap}
 .ist-bas{grid-template-columns:1fr auto 20px auto 1fr}
@@ -225,8 +235,7 @@ function istatistik(m, y){ // y: 0 ilk yarı, 1 ikinci yarı, 2 tüm maç
   if (m.baski){ const o = m.baski.ozet[k]; ekle("Top rakip yarı sahada", ...o.rakipYari, yuzde); ekle("Top hücum bölgesinde", ...o.hucum, yuzde); }
   if (m.ceza) ekle("Ceza sahasında topla buluşma", m.ceza[y][1], m.ceza[y][2]);
   if (m.atak){ const [, e, r] = m.atak[y], top = a => a[0] + a[1] + a[2];
-    ekle("Atak", top(e), top(r));
-    ["Sol kanattan atak","Ortadan atak","Sağ kanattan atak"].forEach((ad, i) => ekle(ad, e[i], r[i])); }
+    ekle("Atak", top(e), top(r)); }
   if (m.kosu) ekle("Koşu mesafesi (yaklaşık)", m.kosu.E[k]*m.kosu.saha, m.kosu.D[k]*m.kosu.saha, km);
   return l.map(({ad, v, yaz}) => {
     const t = v[0] + v[1] || 1, takim = [m.ev, m.dep];
@@ -238,6 +247,31 @@ const istatistikBolumu = m => `<section><h2 class="orta">İstatistikler</h2>
   <div class="sira" id="istYari" style="justify-content:center;margin-bottom:12px">${["İlk yarı","İkinci yarı","Tüm maç"].map((a,i)=>`<button type="button" class="dugme" data-k="${i}" aria-pressed="${i===0}">${a}</button>`).join("")}</div>
   <div class="ist ist-bas"><span></span><b class="${biz(m.ev)}">${esc(m.ev)}</b><span></span><b class="${biz(m.dep)}">${esc(m.dep)}</b><span></span></div>
   <div id="istSatir">${istatistik(m, 0)}</div></section>`;
+
+// Atak yönü: her takım için hücum yarı sahası, oklar yukarı (rakip kale üstte); ok kalınlığı paya göre
+function atakGrafigi(m, y){ // y: 0 ilk yarı, 1 ikinci yarı, 2 tüm maç
+  const E = m.ev === "Espora FC" ? 0 : 1, takimlar = [m.ev, m.dep];
+  return takimlar.map((ad, j) => {
+    const l = m.atak[y][(j === E) ? 1 : 2], top = l[0]+l[1]+l[2], enCok = Math.max(...l);
+    const renk = biz(ad) ? "var(--kirmizi)" : "var(--rakip)";
+    const kanallar = ["Sol kanat","Orta","Sağ kanat"].map((kanat, i) => {
+      const p = top ? l[i]/top : 0, x = 50 + i*100, g = 10 + 52*p, yuzde = Math.round(p*100);
+      return `<g><title>${esc(ad)}, ${kanat}: ${l[i]} atak (%${yuzde})</title>
+        <rect x="${x-49}" y="11" width="98" height="268" fill="${renk}" opacity="${(.04 + .2*(enCok ? l[i]/enCok : 0)).toFixed(2)}"/>
+        <path d="M${x-g/2} 262V152H${x-g/2-12}L${x} 112L${x+g/2+12} 152H${x+g/2}V262Z" fill="${renk}"/>
+        <text x="${x}" y="310" class="yuzde">%${yuzde}</text>
+        <text x="${x}" y="330">${l[i]} atak</text>
+        <text x="${x}" y="350" class="soluk">${kanat}</text></g>`;
+    }).join("");
+    return `<figure><figcaption class="${biz(ad) ? "bizim" : "mavi"}">${esc(ad)} <span>${top} atak</span></figcaption>
+      <svg viewBox="0 0 300 358" role="img" aria-label="${esc(ad)} atak yönü: sol kanat ${l[0]}, orta ${l[1]}, sağ kanat ${l[2]}">${kanallar}
+      <g class="cizgi"><rect x="1" y="11" width="298" height="268"/><rect x="55.5" y="11" width="189" height="77"/><rect x="107" y="11" width="86" height="26"/><rect x="133" y="2" width="34" height="9"/><path d="M107 279A43 43 0 0 1 193 279"/></g></svg></figure>`;
+  }).join("");
+}
+const atakBolumu = m => `<section><h2 class="orta">Atak yönü</h2>
+  <div class="sira" id="atakYari" style="justify-content:center;margin-bottom:12px">${["İlk yarı","İkinci yarı","Tüm maç"].map((a,i)=>`<button type="button" class="dugme" data-k="${i}" aria-pressed="${i===2}">${a}</button>`).join("")}</div>
+  <div class="atakSahalar" id="atakSaha">${atakGrafigi(m, 2)}</div>
+  <p class="alt orta">Oklar rakip kaleye doğru. Sol ve sağ, hücum eden takıma göre.</p></section>`;
 
 function mac(m){
   const liste = (l, bos) => l.length ? "<ul>"+l.map(x=>`<li>${esc(x)}</li>`).join("")+"</ul>" : `<p class="eksik">${bos}</p>`;
@@ -255,6 +289,8 @@ function mac(m){
       (g.yt!=null ? `<a href="${yt(m,g.yt)}" target="_blank" rel="noopener">İzle</a> ` : "") + `<span class="alt">${esc(g.not||"")}</span>`]))}</section>
 
   ${istatistikBolumu(m)}
+
+  ${m.atak ? atakBolumu(m) : ""}
 
   <section><h2>İlk 11, yedekler, değişiklikler</h2>
     <div class="ikili">${m.kadrolar.map(k=>`<div><h3 class="${biz(k.takim)}">${esc(k.takim)} (${esc(k.dizilis)})</h3>
@@ -318,6 +354,8 @@ function ciz(){
   boya();
   $("istYari").onclick = e => { const b = e.target.closest("button"); if (!b) return;
     $("istYari").querySelectorAll("button").forEach(o=>o.setAttribute("aria-pressed", o===b)); $("istSatir").innerHTML = istatistik(m, +b.dataset.k); };
+  if ($("atakYari")) $("atakYari").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+    $("atakYari").querySelectorAll("button").forEach(o=>o.setAttribute("aria-pressed", o===b)); $("atakSaha").innerHTML = atakGrafigi(m, +b.dataset.k); };
   ["takim","yari"].forEach(id => $(id).onclick = e => { const b = e.target.closest("button"); if (!b) return;
     $(id).querySelectorAll("button").forEach(o=>o.setAttribute("aria-pressed", o===b)); secim[id] = b.dataset.k; boya(); });
 }
