@@ -123,7 +123,7 @@ h4{margin:14px 0 4px;font-size:.95rem}
 <script src="data/sofascore.js?v=2"></script>
 <!-- Her yeni maç için buraya bir satır eklenir -->
 <script src="data/h01-dumenspor.js?v=24"></script>
-<script src="data/h12-gold-baris.js?v=2"></script>
+<script src="data/h12-gold-baris.js?v=3"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -330,7 +330,7 @@ function mac(m){
   ${m.ozet.length || m.video ? `<section><h2>Maç özeti</h2>${m.ozet.map(p=>`<p>${esc(p)}</p>`).join("")}
     ${m.video ? `<video id="video" controls preload="metadata" playsinline poster="${m.kapak||""}" src="${m.video}"></video>` : ""}</section>` : ""}
 
-  <section><h2>Goller</h2>${tablo(["Dakika","Takım","Golü atan","Asist",""], m.goller.map(g=>[
+  <section><h2>Goller</h2>${m.golVideo ? `<video controls preload="metadata" playsinline poster="${m.golKapak||""}" src="${m.golVideo}"></video>` : ""}${tablo(["Dakika","Takım","Golü atan","Asist",""], m.goller.map(g=>[
       g.dakika ? esc(g.dakika) : yok, esc(g.takim), g.atan ? esc(g.atan) : yok, g.asist ? esc(g.asist) : yok,
       (g.yt!=null ? `<a href="${yt(m,g.yt)}" target="_blank" rel="noopener">İzle</a> ` : "") + `<span class="alt">${esc(g.not||"")}</span>`]))}</section>
 
