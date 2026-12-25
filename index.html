@@ -122,7 +122,7 @@ h4{margin:14px 0 4px;font-size:.95rem}
 <script src="data/kadro.js"></script>
 <script src="data/sofascore.js?v=2"></script>
 <!-- Her yeni maç için buraya bir satır eklenir -->
-<script src="data/h01-dumenspor.js?v=21"></script>
+<script src="data/h01-dumenspor.js?v=22"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -264,10 +264,13 @@ const istatistikBolumu = m => `<section><h2 class="orta">İstatistikler</h2>
 // Şut listesi: her şut için dakika ve videoda o ana giden bağlantı
 function sutBolumu(m){
   const ad = {gol:"Gol", isabetli:"İsabetli", isabetsiz:"İsabetsiz", engellendi:"Engellendi"};
-  return `<section><h2>Şutlar</h2>${["İlk yarı","İkinci yarı"].map((baslik, y) => `<h3>${baslik}</h3>${tablo(["Dakika","Takım","Sonuç","Açıklama",""],
+  return `<section><details class="acilir"><summary><h2>Şutlar</h2></summary>${["İlk yarı","İkinci yarı"].map((baslik, y) => `<h3>${baslik}</h3>${tablo(["Dakika","Takım","Sonuç","Açıklama",""],
     m.sut.filter(s => s.yari === y).map(s => [esc(s.dk), `<b class="${biz(s.takim) ? "bizim" : "mavi"}">${esc(s.takim)}</b>`, ad[s.sonuc], esc(s.not),
-      s.yt != null ? `<a href="${yt(m, s.yt)}" target="_blank" rel="noopener">İzle</a>` : `<span class="alt">Videoda yok</span>`]))}`).join("")}</section>`;
+      s.yt != null ? `<a href="${yt(m, s.yt)}" target="_blank" rel="noopener">İzle</a>` : `<span class="alt">Videoda yok</span>`]))}`).join("")}</details></section>`;
 }
+
+const kornerBolumu = m => `<section><details class="acilir"><summary><h2>Kornerler</h2></summary>${["İlk yarı","İkinci yarı"].map((baslik, y) => `<h3>${baslik}</h3>${tablo(["Dakika","Takım",""],
+  m.kornerListe.filter(k => k.yari === y).map(k => [esc(k.dk), `<b class="${biz(k.takim) ? "bizim" : "mavi"}">${esc(k.takim)}</b>`, `<a href="${yt(m, k.yt)}" target="_blank" rel="noopener">İzle</a>`]))}`).join("")}</details></section>`;
 
 // Atak yönü: her takım için hücum yarı sahası, oklar yukarı (rakip kale üstte); ok kalınlığı paya göre
 function atakGrafigi(m, y){ // y: 0 ilk yarı, 1 ikinci yarı, 2 tüm maç
@@ -330,6 +333,7 @@ function mac(m){
   ${istatistikBolumu(m)}
 
   ${m.sut ? sutBolumu(m) : ""}
+  ${m.kornerListe ? kornerBolumu(m) : ""}
 
   ${m.atak ? atakBolumu(m) : ""}
 
