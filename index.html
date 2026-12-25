@@ -238,7 +238,6 @@ function istatistik(m, y){ // y: 0 ilk yarı, 1 ikinci yarı, 2 tüm maç
   ekle("Gol", gol(true), gol(false));
   if (m.topla) ekle("Topla oynama", m.topla[k], 100 - m.topla[k], yuzde);
   if (m.pas) ekle("Pas başarısı", m.pas[p][1], m.pas[p][2], yuzde);
-  if (m.pasAdet){ const [e, r] = m.pasAdet[p]; ekle("Başarılı pas", e[0], r[0]); ekle("Toplam pas", e[1], r[1]); }
   if (m.baski){ const o = m.baski.ozet[k]; ekle("Top rakip yarı sahada", ...o.rakipYari, yuzde); ekle("Top hücum bölgesinde", ...o.hucum, yuzde); }
   if (m.korner){ const t = a => y === 2 ? a[0] + a[1] : a[y]; ekle("Korner", t(m.korner.E), t(m.korner.D)); }
   if (m.ceza) ekle("Ceza sahasında topla buluşma", m.ceza[y][1], m.ceza[y][2]);
