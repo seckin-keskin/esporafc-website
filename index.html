@@ -46,6 +46,12 @@ th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--cizgi)}
 th{font-weight:600;color:var(--soluk);font-size:.88rem}
 td.s,th.s{text-align:right}
 td a{font-weight:600}
+.acilir summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.acilir summary::-webkit-details-marker{display:none}
+.acilir summary h2{margin:0}
+.acilir summary::after{content:"+";font:700 1.8rem/1 var(--baslik);color:var(--kirmizi)}
+.acilir[open] summary::after{content:"\2212"}
+.acilir[open] summary{margin-bottom:12px}
 .atakSahalar{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
 .atakSahalar figure{margin:0 auto;width:100%;max-width:360px}
 .atakSahalar figcaption{text-align:center;font:700 1.25rem var(--baslik);margin-bottom:6px}
@@ -292,13 +298,13 @@ function mac(m){
 
   ${m.atak ? atakBolumu(m) : ""}
 
-  <section><h2>İlk 11, yedekler, değişiklikler</h2>
+  <section><details class="acilir"><summary><h2>İlk 11, yedekler, değişiklikler</h2></summary>
     <div class="ikili">${m.kadrolar.map(k=>`<div><h3 class="${biz(k.takim)}">${esc(k.takim)} (${esc(k.dizilis)})</h3>
       ${k.td?`<p class="alt">Teknik direktör: ${esc(k.td)}</p>`:""}
       <h4>İlk 11</h4>${liste(sureli(m,k,k.ilk11),"Eklenecek")}
       <h4>Yedekler</h4>${liste(sureli(m,k,k.yedekler),"Eklenecek")}
       <h4>Oyuncu değişiklikleri</h4>${liste(k.degisiklikler,"Yok")}
-      <h4>Sarı kart</h4>${liste(k.sari,"Yok")}</div>`).join("")}</div></section>
+      <h4>Sarı kart</h4>${liste(k.sari,"Yok")}</div>`).join("")}</div></details></section>
 
   <section><h2>Topla oynama</h2>
     <h3>Takım karşılaştırması</h3>
