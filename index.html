@@ -156,7 +156,7 @@ const takimListesi = g => `<div class="sira">${[...g.takimlar].sort((a,b)=>a.ad.
 
 const koyuMu = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches;
 // kutunun içine bağlantı eklenemediği için analiz sayfaları ayrıca listelenir
-const analizListesi = () => (window.MACLAR||[]).map(m => `<a class="macsatir" href="#${m.id}"><span class="alt">${esc(m.lig)}, ${m.hafta}. hafta${m.etiket ? " · " + esc(m.etiket) : ""}</span><strong>${esc(m.ev)} ${m.skor[0]} - ${m.skor[1]} ${esc(m.dep)}</strong><span>Maç analizi</span></a>`).reverse().join("");
+const analizListesi = () => (window.MACLAR||[]).filter(m => !m.etiket).map(m => `<a class="macsatir" href="#${m.id}"><span class="alt">${esc(m.lig)}, ${m.hafta}. hafta${m.etiket ? " · " + esc(m.etiket) : ""}</span><strong>${esc(m.ev)} ${m.skor[0]} - ${m.skor[1]} ${esc(m.dep)}</strong><span>Maç analizi</span></a>`).reverse().join("");
 
 function sonuclar(){
   return `<section><h2>Sonuçlar</h2>
@@ -377,7 +377,8 @@ function isi(grid){
 }
 
 function ciz(){
-  const h = location.hash.slice(1), m = (window.MACLAR||[]).find(x=>x.id===h), o = window.KADRO.find(x=>h==="oyuncu-"+x.no);
+  const h = location.hash.slice(1), testSayfasi = !h && /\/test(\/(index\.html)?)?$/.test(location.pathname),
+    m = testSayfasi ? (window.MACLAR||[]).filter(x=>x.etiket).pop() : (window.MACLAR||[]).find(x=>x.id===h), o = window.KADRO.find(x=>h==="oyuncu-"+x.no);
   BIZ = (m && m.biz) || "Espora FC";
   // eski #maclar ve #kadro adresleri Espora FC sayfasını açar
   const tk = takimlar().find(x => h === "takim-" + x.id || (x.ad === "Espora FC" && (h === "kadro" || h === "maclar")));

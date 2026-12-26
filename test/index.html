@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Test analizi</title>
+</head>
+<body>
+<script>
+// Ana sayfayı bu adreste açar: etiketli (Test) analiz kaydı gösterilir, listelerde görünmez.
+fetch("../index.html", {cache:"no-cache"}).then(r => r.text()).then(s => {
+  document.open(); document.write(s.replace("<head>", '<head><base href="../">')); document.close();
+});
+</script>
+</body>
+</html>
