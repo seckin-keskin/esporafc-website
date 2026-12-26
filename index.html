@@ -245,12 +245,8 @@ function istatistik(m, y){ // y: 0 ilk yarı, 1 ikinci yarı, 2 tüm maç
   const yuzde = v => "%" + v;
   const gol = biz => m.goller.filter(g => (g.takim === BIZ) === biz && (y === 2 || (parseInt(g.dakika) > m.sure/2) === (y === 1))).length;
   ekle("Gol", gol(true), gol(false));
-  if (m.sut){ const say = (biz, isabet) => m.sut.filter(s => (s.takim === BIZ) === biz && (y === 2 || s.yari === y) && (!isabet || s.sonuc === "gol" || s.sonuc === "isabetli")).length;
-    ekle("Toplam şut", say(true), say(false)); ekle("İsabetli şut", say(true, true), say(false, true)); }
   if (m.topla) ekle("Topla oynama", m.topla[k], 100 - m.topla[k], yuzde);
-  if (m.pas) ekle("Pas başarısı", m.pas[p][1], m.pas[p][2], yuzde);
   if (m.baski){ const o = m.baski.ozet[k]; ekle("Top rakip yarı sahada", ...o.rakipYari, yuzde); ekle("Top hücum bölgesinde", ...o.hucum, yuzde); }
-  if (m.korner){ const t = a => y === 2 ? a[0] + a[1] : a[y]; ekle("Korner", t(m.korner.E), t(m.korner.D)); }
   if (m.ofsayt){ const t = a => y === 2 ? a[0] + a[1] : a[y]; ekle("Ofsayt", t(m.ofsayt.E), t(m.ofsayt.D)); }
   if (m.ceza) ekle("Rakip ceza sahasında topla buluşma", m.ceza[y][1], m.ceza[y][2]);
   if (m.tehlikeli){ const [, e, r] = m.tehlikeli[y];
@@ -341,8 +337,6 @@ function mac(m){
 
   ${istatistikBolumu(m)}
 
-  ${m.sut ? sutBolumu(m) : ""}
-  ${m.kornerListe ? kornerBolumu(m) : ""}
   ${m.ofsaytListe ? ofsaytBolumu(m) : ""}
 
   ${m.atak ? atakBolumu(m) : ""}
